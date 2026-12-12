@@ -6,7 +6,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/JaredVogler2/Agentic_research#subdirectory=proxy",
+        "git+https://github.com/JaredVogler2/Agentic_research@v0.1.0#subdirectory=proxy",
         "kiro-mcp-proxy"
       ],
       "env": {

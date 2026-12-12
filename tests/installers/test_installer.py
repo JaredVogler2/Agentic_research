@@ -193,3 +193,24 @@ def test_print_notes_hook_script(tmp_path):
     (tmp_path / "docs" / "notes" / "current-state.md").write_text("state\n")
     res = subprocess.run([sys.executable, script], cwd=tmp_path, stdout=subprocess.PIPE, universal_newlines=True)
     assert res.stdout == "state\n"
+
+
+def test_uninstall_with_invalid_mcp_json_is_clean_error(tmp_path):
+    assert run(tmp_path, "--yes", "--components", "mcp").returncode == 0
+    path = tmp_path / ".kiro" / "settings" / "mcp.json"
+    path.write_text("{broken")
+    res = run(tmp_path, "--yes", "--uninstall", "--components", "mcp")
+    assert res.returncode != 0
+    assert "not valid JSON" in res.stderr
+    assert "Traceback" not in res.stderr
+    assert path.read_text() == "{broken"
+
+
+def test_force_uninstall_removes_edited_files_after_backup(tmp_path):
+    run(tmp_path, "--yes")
+    edited = tmp_path / ".kiro" / "steering" / "security.md"
+    edited.write_text("mine\n")
+    res = run(tmp_path, "--yes", "--uninstall", "--force")
+    assert res.returncode == 0, res.stderr
+    assert not edited.exists()
+    assert baks(tmp_path / ".kiro")

@@ -37,6 +37,10 @@ PLUGIN = {
     "repository": "https://github.com/JaredVogler2/Agentic_research",
 }
 
+# Release tag of the proxy that receives the credentials below. Create this tag on the repository
+# before publishing the power, and bump it together with proxy/pyproject.toml.
+PROXY_REF = "v0.1.0"
+
 MCP = {
     "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
     "mcpServers": {
@@ -45,7 +49,7 @@ MCP = {
             "command": "uvx",
             "args": [
                 "--from",
-                "git+https://github.com/JaredVogler2/Agentic_research#subdirectory=proxy",
+                "git+https://github.com/JaredVogler2/Agentic_research@" + PROXY_REF + "#subdirectory=proxy",
                 "kiro-mcp-proxy",
             ],
             "env": {
@@ -71,7 +75,7 @@ Workflows and rules for working with GitLab, Teradata and SQL Server through MCP
 
 ## Setup
 
-1. Write a proxy config from `proxy.example.json` in the repository and set `KIRO_MCP_PROXY_CONFIG` to its path.
+1. Write a proxy config as a JSON file with `upstreams` (each with `command`, `args`, `env`, and optional `allow_tools` and `deny_tools`) and a `policy` object (`max_rows`, `max_chars`, `max_per_page`, `redact_patterns`). A full sample is `proxy/proxy.example.json` at https://github.com/JaredVogler2/Agentic_research. Set `KIRO_MCP_PROXY_CONFIG` to the absolute path of your file.
 2. Set the environment variables the config references and add their names to the Kiro setting `Mcp Approved Env Vars`.
 3. Enable the `bounded` server only after the upstreams are configured. Sign in per account where a server needs OAuth.
 

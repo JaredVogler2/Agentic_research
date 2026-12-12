@@ -343,7 +343,12 @@ class Installer:
             if not self.dry:
                 self.manifest["mcp_servers"].clear()
             return
-        cur = json.loads(read_bytes(path).decode("utf-8"))
+        try:
+            cur = json.loads(read_bytes(path).decode("utf-8"))
+        except ValueError:
+            raise InstallError("existing %s is not valid JSON; fix or remove it, nothing was changed" % path)
+        if not isinstance(cur, dict) or not isinstance(cur.get("mcpServers", {}), dict):
+            raise InstallError("existing %s is not a JSON object with an mcpServers object" % path)
         servers = cur.get("mcpServers", {})
         removed = []
         for name, digest in names.items():
