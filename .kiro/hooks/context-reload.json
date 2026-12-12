@@ -5,14 +5,14 @@
       "name": "reload-notes-on-session-start",
       "description": "Print the working notes at session start so a clean restart keeps only relevant state",
       "trigger": "SessionStart",
-      "action": { "type": "command", "command": "cat docs/notes/current-state.md 2>/dev/null || true" },
+      "action": { "type": "command", "command": "python3 .kiro/hooks/scripts/print_notes.py" },
       "timeout": 10
     },
     {
       "name": "reload-notes-after-compaction",
       "description": "After compaction, print the durable notes (stdout is added to context) because the summary is written before the next question is known",
       "trigger": "PostCompact",
-      "action": { "type": "command", "command": "cat docs/notes/current-state.md 2>/dev/null || true" },
+      "action": { "type": "command", "command": "python3 .kiro/hooks/scripts/print_notes.py" },
       "timeout": 10
     }
   ]

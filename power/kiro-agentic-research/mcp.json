@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "bounded": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/JaredVogler2/Agentic_research#subdirectory=proxy",
+        "kiro-mcp-proxy"
+      ],
+      "env": {
+        "KIRO_MCP_PROXY_CONFIG": "${KIRO_MCP_PROXY_CONFIG}",
+        "GITLAB_TOKEN": "${GITLAB_TOKEN}",
+        "TERADATA_DATABASE_URI": "${TERADATA_DATABASE_URI}",
+        "MSSQL_CONNECTION_STRING": "${MSSQL_CONNECTION_STRING}"
+      },
+      "extensions": {
+        "dev.kiro": {
+          "disabled": true
+        }
+      }
+    }
+  }
+}

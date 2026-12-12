@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kiro-agentic-research",
+  "version": "0.1.0",
+  "description": "Bounded, read-only-first workflows for GitLab merge requests, Teradata and SQL Server through MCP, with token-cost and context hygiene rules.",
+  "author": {
+    "name": "JaredVogler2",
+    "url": "https://github.com/JaredVogler2"
+  },
+  "keywords": [
+    "gitlab",
+    "merge request",
+    "teradata",
+    "sql server",
+    "sqlserver",
+    "mcp",
+    "token cost",
+    "context",
+    "sql review",
+    "query tuning"
+  ],
+  "homepage": "https://github.com/JaredVogler2/Agentic_research",
+  "repository": "https://github.com/JaredVogler2/Agentic_research"
+}
