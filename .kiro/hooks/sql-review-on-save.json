@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "sql-review-on-save",
+      "description": "Ask the agent to review a saved SQL file against the SQL conventions",
+      "trigger": "PostFileSave",
+      "matcher": "\\.sql$",
+      "action": {
+        "type": "agent",
+        "prompt": "A SQL file was saved. Identify its dialect (Teradata or SQL Server) and review it against the sql-conventions steering: unbounded SELECT *, missing join conditions, functions on filtered columns, and write or DDL statements. Report findings briefly. Do not run the SQL."
+      }
+    }
+  ]
+}

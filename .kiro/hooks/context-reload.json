@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "reload-notes-on-session-start",
+      "description": "Print the working notes at session start so a clean restart keeps only relevant state",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "cat docs/notes/current-state.md 2>/dev/null || true" },
+      "timeout": 10
+    },
+    {
+      "name": "reload-notes-after-compaction",
+      "description": "After compaction, reload the durable notes because the summary is written before the next question is known",
+      "trigger": "PostCompact",
+      "action": {
+        "type": "agent",
+        "prompt": "Context was compacted. If docs/notes/current-state.md exists, read it and restore the plan, decisions and open questions from it. Re-read only the steering files relevant to the current task."
+      }
+    }
+  ]
+}

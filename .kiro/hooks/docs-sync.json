@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "docs-sync-on-config-change",
+      "description": "Remind the agent to keep README and docs in step with .kiro changes",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/(steering|agents|skills|hooks|settings)/",
+      "action": {
+        "type": "agent",
+        "prompt": "A Kiro configuration file changed. If the change alters what README.md or docs/README.md describe (layout, servers, agents, skills, hooks, environment variables), update them to match. Otherwise do nothing."
+      }
+    }
+  ]
+}

@@ -1,1 +1,34 @@
 # Agentic_research
+
+Research and ready-to-adopt configuration for using [Kiro](https://kiro.dev) and custom agents with MCP servers for GitLab, Teradata and SQL Server.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `docs/README.md` | Index of the research and of the files to adopt |
+| `docs/research/kiro-optimal-usage.md` | Steering, hooks, agents, skills, MCP, permissions, specs, powers, with sources |
+| `docs/research/mcp-gitlab-teradata-sqlserver.md` | Server options, auth, read-only safeguards, config snippets, with sources |
+| `docs/research/agent-harness-context-engineering.md` | Token economics, tool disclosure, durable state, permissions and routing practices from the two PDFs, mapped to Kiro |
+| `Jev-Engineering-for-Coding-Agents.pdf`, `Thoughts_on_a_TypeSafe_Coding_Agent.pdf` | Reference sources for the harness and context engineering note |
+| `docs/notes/` | Working state and large outputs for agents (plan, findings), no secrets or row-level data |
+| `.kiro/steering/` | product, tech, structure, security, MCP usage, context hygiene (always), SQL conventions and SQL gotchas (`*.sql`), GitLab gotchas (GitLab CI files), GitLab workflow (auto) |
+| `.kiro/hooks/` | SQL write guard (MCP and shell), secret and sensitive path guard, validate on save, SQL review, docs sync, context reload, manual post-change review, plus `scripts/` |
+| `.kiro/agents/` | `gitlab-agent`, `teradata-analyst`, `sqlserver-analyst`, `reviewer` (read-only) |
+| `.kiro/skills/` | `gitlab-mr-review`, `teradata-query-optimization`, `sqlserver-query-tuning`, `mcp-server-onboarding` |
+| `.kiro/settings/mcp.json` | `gitlab`, `gitlab-write`, `teradata`, `sqlserver`, all disabled until configured |
+| `.env.example` | Environment variable names (copy to a git-ignored `.env`) |
+
+## How to adopt
+
+1. Read the three research documents.
+2. Copy the `.kiro/` folder into your project root (or `~/.kiro/` for personal, global use).
+3. Edit the GitLab host in `.kiro/settings/mcp.json`, set `"disabled": false` on the servers you use, and export the environment variables the MCP config references. Never put secrets in files.
+4. Open the project in Kiro and trust the workspace so steering, agents and MCP config load.
+
+## Notes
+
+- Hook files use the current `.kiro/hooks/*.json` format, not the older `.kiro.hook` extension.
+- The two PDF files in the repository root are reference sources for [the harness and context engineering note](docs/research/agent-harness-context-engineering.md). The Jev PDF is an independent synthesis, not affiliated with TypeSafe, and its cost figures are illustrative. Leave them in place.
+- The hook scripts block with exit code 2. Test that behavior in your Kiro version, because the PreToolUse exit-code contract was not confirmed in the docs.
+- Create `dab-config.json` locally for SQL Server (it is git-ignored). Check the Data API builder flags for your version.

@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "post-change-review",
+      "description": "Run on demand: delegate a read-only review of recent changes to the reviewer agent",
+      "trigger": "Manual",
+      "action": {
+        "type": "agent",
+        "prompt": "Delegate a review of the files changed in this session to the read-only reviewer agent. Give it a one-sentence goal and the list of changed file paths. Relay only its summary of at most 15 lines, findings by severity. Do not paste the files or the full review. Do not modify files while the review runs."
+      }
+    }
+  ]
+}

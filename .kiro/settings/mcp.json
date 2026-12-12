@@ -1,0 +1,41 @@
+{
+  "mcpServers": {
+    "gitlab": {
+      "url": "https://gitlab.example.com/api/v4/mcp",
+      "headers": {
+        "X-Gitlab-Mcp-Server-Read-Only": "true",
+        "X-Gitlab-Enabled-Mcp-Server-Toolsets": "core,merge_requests,work_items,repository,ci"
+      },
+      "disabled": true,
+      "autoApprove": []
+    },
+    "gitlab-write": {
+      "url": "https://gitlab.example.com/api/v4/mcp",
+      "headers": {
+        "X-Gitlab-Mcp-Server-Tool-Name-Prefix": "gl_w",
+        "X-Gitlab-Enabled-Mcp-Server-Toolsets": "core,merge_requests,work_items"
+      },
+      "disabled": true,
+      "autoApprove": []
+    },
+    "teradata": {
+      "command": "uvx",
+      "args": ["teradata-mcp-server", "--profile", "dataScientist"],
+      "env": {
+        "DATABASE_URI": "${TERADATA_DATABASE_URI}"
+      },
+      "disabled": true,
+      "autoApprove": [],
+      "disabledTools": []
+    },
+    "sqlserver": {
+      "command": "dab",
+      "args": ["start", "--mcp-stdio", "role:reader", "--config", "dab-config.json"],
+      "env": {
+        "MSSQL_CONNECTION_STRING": "${MSSQL_CONNECTION_STRING}"
+      },
+      "disabled": true,
+      "autoApprove": []
+    }
+  }
+}

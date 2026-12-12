@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "validate-config-on-save",
+      "description": "Parse JSON and Markdown front matter after a save and flag em dashes",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(json|md)$",
+      "action": { "type": "command", "command": "python3 .kiro/hooks/scripts/validate_config.py" },
+      "timeout": 20
+    }
+  ]
+}

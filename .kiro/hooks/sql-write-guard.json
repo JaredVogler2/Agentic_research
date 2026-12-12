@@ -1,0 +1,38 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "block-sql-writes-teradata",
+      "description": "Block write or DDL SQL sent to the Teradata MCP server",
+      "trigger": "PreToolUse",
+      "matcher": "@teradata",
+      "action": {
+        "type": "command",
+        "command": "python3 .kiro/hooks/scripts/sql_guard.py"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "block-sql-writes-sqlserver",
+      "description": "Block write or DDL SQL sent to the SQL Server MCP server",
+      "trigger": "PreToolUse",
+      "matcher": "@sqlserver",
+      "action": {
+        "type": "command",
+        "command": "python3 .kiro/hooks/scripts/sql_guard.py"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "scan-sql-scripts-run-from-shell",
+      "description": "Scan SQL files named in database client shell commands for write or DDL statements",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "python3 .kiro/hooks/scripts/sql_guard.py"
+      },
+      "timeout": 10
+    }
+  ]
+}
