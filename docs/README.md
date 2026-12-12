@@ -1,5 +1,6 @@
 # Docs index
 
+- [Agent implementation guide](agent-implementation-guide.md), per-component guide for adopting this setup into another Kiro configuration
 - [Using Kiro and agents optimally](research/kiro-optimal-usage.md)
 - [MCP servers for GitLab, Teradata and SQL Server](research/mcp-gitlab-teradata-sqlserver.md)
 - [Agent harness and context engineering](research/agent-harness-context-engineering.md), from the two PDF reference sources in the repository root

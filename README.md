@@ -6,6 +6,7 @@ Research and ready-to-adopt configuration for using [Kiro](https://kiro.dev) and
 
 | Path | Purpose |
 |---|---|
+| `docs/agent-implementation-guide.md` | Guide for other Kiro agents: what each component does, where it lives, how to adapt, verify and troubleshoot it |
 | `docs/README.md` | Index of the research and of the files to adopt |
 | `docs/research/kiro-optimal-usage.md` | Steering, hooks, agents, skills, MCP, permissions, specs, powers, with sources |
 | `docs/research/mcp-gitlab-teradata-sqlserver.md` | Server options, auth, read-only safeguards, config snippets, with sources |
