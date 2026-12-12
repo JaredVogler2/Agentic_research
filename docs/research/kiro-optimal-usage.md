@@ -45,7 +45,7 @@ Recommendation: keep one small `always` file for global safety rules (MCP and da
 - Action types: `command` (shell, event JSON on STDIN) and `agent` (injects a prompt).
 - Tool matchers: tool ID, category (`read`, `write`, `shell`, `web`, `spec`), `@mcp`, `@builtin`, `@<server>`, `@<server>/<tool>`, regex, or `*` and `?` wildcards.
 - MCP tool IDs in hook events are `mcp_<server>_<tool>`, for example `mcp_postgres_query`. The event JSON has `tool_name` and `tool_input`.
-- Exit codes: for PreToolUse, the types page says hooks can block tool use. The exact exit-code contract for PreToolUse was not shown in the fetched pages (PermissionRequest documents exit 2 as deny), so test block behavior locally. SessionStart STDOUT is added to context. PostToolUse can print `{"decision":"block","reason":"..."}` to feed a finding back to the agent (IDE 1.7.25+).
+- Exit codes: for PreToolUse, the types page says hooks can block tool use. The hook actions page (https://kiro.dev/docs/hooks/actions/) confirms that any non-zero exit blocks PreToolUse and stderr goes to the agent, so exit 2 blocks. SessionStart STDOUT is added to context. PostToolUse can print `{"decision":"block","reason":"..."}` to feed a finding back to the agent (IDE 1.7.25+).
 - Pre Tool Use command hooks can rewrite input with `hookSpecificOutput.updatedInput`.
 
 Recommendation: use PreToolUse command hooks on `@sqlserver`, `@teradata` and `@gitlab` to enforce read-only SQL and to log calls. Use a PostToolUse hook to validate JSON and YAML after edits.
@@ -116,7 +116,7 @@ Recommendation: use specs for work that needs approval gates. Consider packaging
 Adapted from the two PDF reference sources, summarized in [agent-harness-context-engineering.md](agent-harness-context-engineering.md). The Jev paper is an independent synthesis and its cost figures are illustrative. Only practices that Kiro configuration can express are adopted.
 
 - Steering (section 1): retrieval is most of the token cost, so keep always-on steering short and put detail in `fileMatch`, `auto` or `manual` files. Steering is "keep in memory", skills are "do this now". Per-area gotchas files use `fileMatch`.
-- Hooks (section 2): `SessionStart` STDOUT and a `PostCompact` agent prompt reload durable notes from `docs/notes/`. The `PostCompact` action type is unverified. A `Manual` hook delegates read-only review to the `reviewer` agent. Command hooks inspect shell commands and the contents of SQL scripts before they run.
+- Hooks (section 2): `SessionStart` and `PostCompact` command hooks print durable notes from `docs/notes/` (stdout is added to context). Agent-type actions on `PostCompact` are not shown in the docs, so a command action is used. A `Manual` hook delegates read-only review to the `reviewer` agent. Command hooks inspect shell commands and the contents of SQL scripts before they run.
 - Agents (section 3): small purpose-built agents with scoped `tools` and a compact return summary avoid hand-offs that reprocess a full transcript. Do not switch models mid-session for small tasks.
 - Skills (section 4): name and description are the snippet tier. Keep descriptions to one clear sentence and move detail to the body or `references/`.
 - MCP (section 5): enable few servers per agent. Powers address the same cost by loading tools on activation.

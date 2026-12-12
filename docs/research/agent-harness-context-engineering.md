@@ -57,7 +57,7 @@ This note summarizes the two PDF reference sources in the repository root and ma
 - Compaction is query-blind, so decisions, plans and findings go in files such as `docs/notes/current-state.md`, not only in the transcript.
 - `.kiro/steering/context-hygiene.md` (always, short) states the rules. `.kiro/hooks/context-reload.json` reloads the notes at session start and after compaction.
 - Restart cleanly when a session has drifted, then reload only the relevant notes.
-- Unverified: whether a `PostCompact` hook can inject a prompt on every surface. `SessionStart` STDOUT being added to context is documented.
+- `SessionStart` STDOUT being added to context is documented, and the `PostCompact` hook here is a command action that prints the notes file. Whether a `PostCompact` agent action works is unverified, so it is not used.
 
 ### Conditional instructions (Jev paper section VIII)
 

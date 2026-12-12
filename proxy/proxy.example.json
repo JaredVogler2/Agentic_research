@@ -1,0 +1,37 @@
+{
+  "upstreams": {
+    "gitlab": {
+      "url": "https://gitlab.example.com/api/v4/mcp",
+      "headers": {
+        "Authorization": "Bearer ${GITLAB_TOKEN}",
+        "X-Gitlab-Mcp-Server-Read-Only": "true"
+      },
+      "deny_tools": ["*delete*", "*create*", "*update*"]
+    },
+    "teradata": {
+      "command": "uvx",
+      "args": ["teradata-mcp-server", "--profile", "dataScientist"],
+      "env": { "DATABASE_URI": "${TERADATA_DATABASE_URI}" }
+    },
+    "sqlserver": {
+      "command": "dab",
+      "args": ["start", "--mcp-stdio", "role:reader", "--config", "dab-config.json"],
+      "env": { "MSSQL_CONNECTION_STRING": "${MSSQL_CONNECTION_STRING}" }
+    }
+  },
+  "policy": {
+    "max_chars": 20000,
+    "max_rows": 20,
+    "max_per_page": 20,
+    "max_description_chars": 160,
+    "truncation_marker": "[...truncated by kiro-mcp-proxy...]",
+    "spill_dir": "",
+    "request_timeout_s": 60,
+    "describe_tools": true,
+    "redact_patterns": ["glpat-[A-Za-z0-9_-]{20,}", "(?i)password\\s*[=:]\\s*\\S+"],
+    "tool_overrides": {
+      "teradata__*": { "max_rows": 10 },
+      "gitlab__get_*": { "max_chars": 8000 }
+    }
+  }
+}

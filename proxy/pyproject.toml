@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kiro-mcp-proxy"
+version = "0.1.0"
+description = "Bounding MCP proxy for Kiro: caps rows, per_page and characters of MCP tool results. Standard library only."
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+kiro-mcp-proxy = "kiro_mcp_proxy:main"
+
+[tool.setuptools]
+py-modules = ["kiro_mcp_proxy"]
