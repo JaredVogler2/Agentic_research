@@ -175,7 +175,8 @@ def test_default_spill_dir_under_tempdir(start, tmp_path):
     s = start(policy={"max_chars": 100, "spill_dir": ""}, env={"TMPDIR": str(tmp_path)})
     text, _ = s.text("fake__big_text")
     path = text.split("full output saved to ")[1].split(" (read")[0]
-    assert Path(path).parent == tmp_path / "kiro-mcp-proxy"
+    assert Path(path).parent.parent == tmp_path
+    assert Path(path).parent.name.startswith("kiro-mcp-proxy-")
 
 
 def test_schema_first_describe(start):
@@ -364,3 +365,57 @@ def test_help_and_stdlib_only():
 def test_no_em_dash_in_proxy_files():
     for f in (PROXY, FAKE, Path(__file__)):
         assert "\u2014" not in f.read_text()
+
+
+def test_describe_refuses_tool_without_read_only_hint(start):
+    s = start()
+    res = s.call("describe_fake", {"tool": "fake__echo_args", "arguments": {"a": 1}})["result"]
+    assert res["isError"] is True
+    assert "not marked read-only" in res["content"][0]["text"]
+    assert upstream_calls(s.log) == []
+
+
+def test_describe_allow_tools_pattern_permits_tool(start):
+    s = start(policy={"describe_allow_tools": ["echo_*"]})
+    text, res = s.text("describe_fake", {"tool": "fake__echo_args", "arguments": {"a": 1}})
+    assert not res.get("isError")
+    assert len(upstream_calls(s.log)) == 1
+
+
+def test_structured_content_is_redacted_and_row_capped(start):
+    s = start(policy={"max_rows": 5, "redact_patterns": ["ghp_[A-Za-z0-9]+"]})
+    res = s.call("fake__structured")["result"]
+    assert "structuredContent" not in res
+    text = res["content"][0]["text"]
+    assert "ghp_ABCDEF123456" not in text
+    assert "showing 5 of 50 rows" in text
+
+
+def test_structured_content_small_is_kept(start):
+    s = start(policy={"max_rows": 100})
+    res = s.call("fake__structured")["result"]
+    assert len(res["structuredContent"]["items"]) == 50
+
+
+def test_oversized_non_text_block_is_withheld(start):
+    s = start(policy={"max_chars": 1000})
+    res = s.call("fake__image")["result"]
+    assert res["content"][0]["type"] == "text"
+    assert "withheld" in res["content"][0]["text"]
+
+
+def test_non_ascii_stdin_survives_with_legacy_console_encoding(tmp_path):
+    cfg, _ = make_cfg(tmp_path)
+    path = tmp_path / "proxy.json"
+    path.write_text(json.dumps(cfg))
+    env = dict(os.environ, PYTHONIOENCODING="latin-1", PYTHONUTF8="0")
+    proc = subprocess.Popen([sys.executable, str(PROXY), "--config", str(path)],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    word = "caf\u00e9 \u65e5\u672c"
+    msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+             "params": {"name": "fake__echo_args", "arguments": {"q": word}}}]
+    out, _ = proc.communicate("".join(json.dumps(m, ensure_ascii=False) + "\n" for m in msgs).encode("utf-8"), timeout=30)
+    assert b"\r\n" not in out
+    last = json.loads(out.decode("utf-8").splitlines()[-1])
+    assert json.loads(last["result"]["content"][0]["text"]) == {"q": word}

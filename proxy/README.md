@@ -10,7 +10,7 @@ A stdio MCP server that wraps other MCP servers and bounds their results before 
 | Keep the first N rows of list-like JSON (a bare array, or an object with `rows`, `items`, `results`, `records`, `data`, `nodes`, `values`) and append total and omitted counts | `max_rows`, `row_keys` |
 | Over `max_rows`, add per-column distinct counts and numeric min/max over all rows | automatic |
 | Hard character cap with a marker | `max_chars`, `truncation_marker` |
-| Save the full output to a 0600 file and put the path in the footer | `spill_dir` (default `<tmp>/kiro-mcp-proxy`) |
+| Save the full output to a 0600 file and put the path in the footer | `spill_dir` (default `<tmp>/kiro-mcp-proxy-<uid>`, refused if not private to the user) |
 | Schema first: `describe_<upstream>` returns column names, types and row count, no rows | `describe_tools`, per tool `schema_only` |
 | Trim tool and parameter descriptions; allow and deny lists per upstream (deny wins) | `max_description_chars`, `allow_tools`, `deny_tools` |
 | Redact regex matches from output | `redact_patterns` |
@@ -22,6 +22,18 @@ Logs go to stderr. stdout carries only MCP JSON-RPC.
 ## Tool names
 
 The proxy exposes `<upstream>__<tool>`. Kiro prefixes the MCP server name, so with the server named `bounded` in `mcp.json` the model sees `mcp_bounded_gitlab__get_issue` in hook events and `@bounded/gitlab__get_issue` as a tool selector.
+
+## describe_<upstream>
+
+`describe_<upstream>` runs a tool and returns only column names, types and row count. It refuses any tool that is not annotated `readOnlyHint: true` by the upstream (and not `destructiveHint`), unless the tool name matches a pattern in `policy.describe_allow_tools`. `readOnlyHint` is an upstream-supplied hint, so for upstreams you do not trust, set `describe_tools` to `false` or use `deny_tools`. Do not auto-approve `describe_*` for an upstream whose read-only annotations you have not checked.
+
+## Output other than text
+
+Redaction and row caps apply to `structuredContent` as well. If it changes, the bounded text replaces it. Non-text blocks (image, audio, resource) larger than `max_chars` are replaced by a short note.
+
+## Windows
+
+The proxy resolves upstream commands with `shutil.which`, so `npx` style `.cmd` shims start. stdin and stdout are forced to UTF-8 with LF line ends.
 
 ## Run it
 

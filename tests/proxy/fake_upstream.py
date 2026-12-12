@@ -10,7 +10,7 @@ import time
 LOG = os.environ.get("FAKE_UPSTREAM_LOG")
 
 TOOLS = [
-    {"name": "list_items", "description": "L" * 300,
+    {"name": "list_items", "description": "L" * 300, "annotations": {"readOnlyHint": True},
      "inputSchema": {"type": "object", "properties": {
          "per_page": {"type": "integer", "description": "D" * 200}}}},
     {"name": "bare_array", "description": "Bare JSON array", "inputSchema": {"type": "object"}},
@@ -21,6 +21,8 @@ TOOLS = [
     {"name": "slow_tool", "description": "sleeps", "inputSchema": {"type": "object"}},
     {"name": "crash_tool", "description": "exits", "inputSchema": {"type": "object"}},
     {"name": "echo_args", "description": "echo", "inputSchema": {"type": "object"}},
+    {"name": "structured", "description": "structuredContent", "inputSchema": {"type": "object"}},
+    {"name": "image", "description": "big image", "inputSchema": {"type": "object"}},
     {"name": "drop_table", "description": "denied by config", "inputSchema": {"type": "object"}},
 ]
 
@@ -44,6 +46,10 @@ def call(name, args):
         return text(json.dumps(rows(50)))
     if name == "big_text":
         return text("x" * 200000)
+    if name == "structured":
+        return {"content": [], "structuredContent": {"items": rows(50), "note": "token=ghp_ABCDEF123456"}}
+    if name == "image":
+        return {"content": [{"type": "image", "mimeType": "image/png", "data": "A" * 100000}]}
     if name == "get_one":
         return text("one")
     if name == "secret_tool":

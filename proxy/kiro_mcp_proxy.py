@@ -27,6 +27,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
+import shutil
 import threading
 import time
 import urllib.error
@@ -42,9 +44,11 @@ DEFAULT_POLICY = {
     "max_per_page": 20,
     "max_description_chars": 0,  # 0 disables trimming
     "truncation_marker": "[...truncated by kiro-mcp-proxy...]",
-    "spill_dir": "",  # empty means <tempdir>/kiro-mcp-proxy
+    "spill_dir": "",  # empty means <tempdir>/kiro-mcp-proxy-<uid>
     "request_timeout_s": 60,
     "describe_tools": True,
+    # describe_<upstream> only runs tools annotated readOnlyHint=true or matching these patterns
+    "describe_allow_tools": [],
     "schema_only": False,
     "drop_structured_content": False,
     "redact_patterns": [],
@@ -123,9 +127,12 @@ class StdioUpstream(object):
         self.next_id = 1
         self.dead = False
         self.ready = False
+        self.ensure_lock = threading.Lock()
 
     def _start(self):
-        cmd = [self.spec["command"]] + list(self.spec.get("args") or [])
+        # shutil.which resolves .cmd/.exe shims (npx.cmd) that CreateProcess cannot find by bare name
+        exe = shutil.which(self.spec["command"]) or self.spec["command"]
+        cmd = [exe] + list(self.spec.get("args") or [])
         env = dict(os.environ)
         env.update({k: str(v) for k, v in (self.spec.get("env") or {}).items()})
         try:
@@ -161,7 +168,8 @@ class StdioUpstream(object):
                     slot["msg"] = msg
                     slot["event"].set()
         with self.lock:
-            self.dead = True
+            if proc is self.proc:  # a replaced process must not mark its successor dead
+                self.dead = True
             for slot in self.pending.values():
                 slot["event"].set()
 
@@ -175,14 +183,16 @@ class StdioUpstream(object):
                 raise UpstreamError("upstream %s closed its stdin" % self.name)
 
     def _ensure(self):
-        with self.lock:
-            need = self.proc is None or self.dead or self.proc.poll() is not None
+        # serialize restart and handshake so concurrent calls cannot start two processes
+        with self.ensure_lock:
+            with self.lock:
+                need = self.proc is None or self.dead or self.proc.poll() is not None
+                if need:
+                    self.ready = False
             if need:
-                self.ready = False
-        if need:
-            self._start()
-        if not self.ready:
-            self._handshake()
+                self._start()
+            if not self.ready:
+                self._handshake()
 
     def _handshake(self):
         self._raw_request("initialize", {
@@ -362,11 +372,24 @@ def aggregate(rows, max_cols=30):
     return out
 
 
+def default_spill_dir():
+    try:
+        who = str(os.getuid())
+    except AttributeError:  # Windows: temp dir is already per user
+        who = os.environ.get("USERNAME", "user")
+    return os.path.join(tempfile.gettempdir(), "kiro-mcp-proxy-" + who)
+
+
 def spill(text, spill_dir):
-    base = spill_dir or os.path.join(tempfile.gettempdir(), "kiro-mcp-proxy")
+    base = spill_dir or default_spill_dir()
     try:
         os.makedirs(base, mode=0o700, exist_ok=True)
-        path = os.path.join(base, "out-%d-%d.txt" % (int(time.time() * 1000), os.getpid() * 1000 + threading.get_ident() % 1000))
+        if hasattr(os, "getuid"):
+            st = os.stat(base)
+            if st.st_uid != os.getuid() or st.st_mode & 0o077:
+                log("spill dir %s is not private to this user; not writing" % base)
+                return None
+        path = os.path.join(base, "out-%d-%s.txt" % (int(time.time() * 1000), uuid.uuid4().hex[:12]))
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(text)
@@ -423,25 +446,43 @@ def bound_result(result, pol):
     raw = returned = 0
     truncated = False
     content = []
+    has_text = False
     for item in result.get("content") or []:
         if isinstance(item, dict) and item.get("type") == "text" and isinstance(item.get("text"), str):
+            has_text = True
             raw += len(item["text"])
             new, ch = bound_text(item["text"], pol)
             truncated = truncated or ch
             returned += len(new)
             content.append(dict(item, text=new))
         else:
-            content.append(item)
-    out["content"] = content
+            # image, audio, resource and unknown blocks: pass through only when small
+            size = len(json.dumps(item))
+            raw += size
+            if size > pol["max_chars"]:
+                truncated = True
+                note = "[kiro-mcp-proxy] %s content block of %d chars withheld (limit %d)" % (
+                    item.get("type", "unknown") if isinstance(item, dict) else "unknown", size, pol["max_chars"])
+                returned += len(note)
+                content.append({"type": "text", "text": note})
+            else:
+                returned += size
+                content.append(item)
     sc = result.get("structuredContent")
     if sc is not None:
-        size = len(json.dumps(sc))
-        raw += size
-        if pol["drop_structured_content"] or size > pol["max_chars"]:
+        original = json.dumps(sc)
+        raw += len(original)
+        new, ch = bound_text(original, pol)
+        if pol["drop_structured_content"] or new != original:
+            # redacted, row-capped or oversized: forward the bounded text instead of the raw object
             del out["structuredContent"]
-            truncated = truncated or size > pol["max_chars"]
+            truncated = truncated or ch
+            if not has_text and not pol["drop_structured_content"]:
+                content.append({"type": "text", "text": new})
+                returned += len(new)
         else:
-            returned += size
+            returned += len(original)
+    out["content"] = content
     return out, raw, returned, truncated
 
 
@@ -558,8 +599,9 @@ class Proxy(object):
                 dname = "describe_" + name
                 listed.append({
                     "name": dname,
-                    "description": "Schema first: run a read-only %s tool and return only column names, "
-                                   "types and row count instead of rows." % name,
+                    "description": "Schema first: run a %s tool that is annotated read-only (or listed in "
+                                   "describe_allow_tools) and return only column names, types and "
+                                   "row count instead of rows. Other tools are refused." % name,
                     "inputSchema": {"type": "object", "required": ["tool"], "properties": {
                         "tool": {"type": "string", "description": "Proxy tool name, e.g. %s%sexample" % (name, SEP)},
                         "arguments": {"type": "object"}}}})
@@ -577,6 +619,13 @@ class Proxy(object):
     def overrides(self):
         return self.cfg.get("tool_overrides") or self.policy.get("tool_overrides")
 
+    def describe_ok(self, name, tool):
+        ann = tool.get("annotations")
+        if isinstance(ann, dict) and ann.get("readOnlyHint") is True and ann.get("destructiveHint") is not True:
+            return True
+        return any(fnmatch.fnmatchcase(name, p) or fnmatch.fnmatchcase(tool.get("name", ""), p)
+                   for p in self.policy.get("describe_allow_tools") or [])
+
     def call_tool(self, name, args):
         """Return an MCP tools/call result, or raise KeyError for an unknown tool."""
         describe = None
@@ -592,6 +641,12 @@ class Proxy(object):
             raise KeyError(name)
         upstream, tool = entry
         pol = policy_for(self.policy, name, tool["name"], self.overrides())
+        if describe and not self.describe_ok(name, tool):
+            res = {"content": [{"type": "text", "text": "kiro-mcp-proxy: %s is not marked read-only "
+                                "(readOnlyHint) or listed in describe_allow_tools; call it directly instead" % name}],
+                   "isError": True}
+            self.record(name, 0, len(res["content"][0]["text"]), False)
+            return res
         if describe:
             pol = dict(pol, schema_only=True)
         sent = clamp_args(args, pol, tool.get("inputSchema"))
@@ -690,8 +745,11 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         log("cannot load config %s: %s" % (args.config, exc))
         return 2
+    # MCP stdio is UTF-8 with LF line ends regardless of the console code page
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8")
     proxy = Proxy(cfg, args.stats_file)
     proxy.serve(sys.stdin)
     return 0
