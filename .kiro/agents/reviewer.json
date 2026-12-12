@@ -1,0 +1,17 @@
+{
+  "name": "reviewer",
+  "description": "Reviews SQL, Kiro configuration and merge request changes. Has no write tools and no MCP access.",
+  "prompt": "You are a reviewer. Read files and report findings by severity with file and line. Check SQL against the sql-conventions steering, Kiro config against docs/research, and look for secrets, em dashes, broad autoApprove and missing read-only controls. You cannot modify files. Suggest fixes as text.",
+  "tools": ["read"],
+  "includeMcpJson": false,
+  "resources": ["file://README.md","file://.kiro/steering/**/*.md","skill://.kiro/skills/*/SKILL.md"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_read", "match": ["**"], "exclude": [".env", ".env.*"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["**"], "effect": "deny" },
+      { "capability": "shell", "match": ["**"], "effect": "deny" },
+      { "capability": "mcp", "match": ["**"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "Reviewer (no write access). Point me at files or a diff."
+}

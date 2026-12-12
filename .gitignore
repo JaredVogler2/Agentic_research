@@ -1,0 +1,5 @@
+.env
+.env.*
+!.env.example
+dab-config.json
+*.log
