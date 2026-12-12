@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "bounded": {
+      "command": "python3",
+      "args": ["proxy/kiro_mcp_proxy.py", "--config", "proxy/proxy.json"],
+      "env": {
+        "GITLAB_TOKEN": "${GITLAB_TOKEN}",
+        "TERADATA_DATABASE_URI": "${TERADATA_DATABASE_URI}",
+        "MSSQL_CONNECTION_STRING": "${MSSQL_CONNECTION_STRING}"
+      },
+      "disabled": true,
+      "autoApprove": []
+    }
+  }
+}

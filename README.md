@@ -12,12 +12,14 @@ Research and ready-to-adopt configuration for using [Kiro](https://kiro.dev) and
 | `docs/research/agent-harness-context-engineering.md` | Token economics, tool disclosure, durable state, permissions and routing practices from the two PDFs, mapped to Kiro |
 | `Jev-Engineering-for-Coding-Agents.pdf`, `Thoughts_on_a_TypeSafe_Coding_Agent.pdf` | Reference sources for the harness and context engineering note |
 | `docs/research/kiro-verification-log.md` | Status of each Kiro detail that was unverified, with doc URLs and dates |
-| `tests/` | pytest tests for the hook scripts |
+| `tests/` | pytest tests for the hook scripts and the proxy (`tests/proxy/`, fake upstream MCP servers) |
+| `proxy/` | `kiro-mcp-proxy`: stdlib-only bounding MCP proxy (row, per_page and character caps, spill files, schema-first). See `proxy/README.md` |
 | `docs/notes/` | Working state and large outputs for agents (plan, findings), no secrets or row-level data |
 | `.kiro/steering/` | product, tech, structure, security, MCP usage, context hygiene (always), SQL conventions and SQL gotchas (`*.sql`), GitLab gotchas (GitLab CI files), GitLab workflow (auto) |
 | `.kiro/hooks/` | SQL write guard (MCP and shell), secret and sensitive path guard, validate on save, SQL review, docs sync, context reload, manual post-change review, plus `scripts/` |
 | `.kiro/agents/` | `gitlab-agent`, `teradata-analyst`, `sqlserver-analyst`, `reviewer` (read-only) |
 | `.kiro/skills/` | `gitlab-mr-review`, `teradata-query-optimization`, `sqlserver-query-tuning`, `mcp-server-onboarding` |
+| `.kiro/settings/mcp.proxy.example.json` | Example `bounded` server that launches the proxy, disabled |
 | `.kiro/settings/mcp.json` | `gitlab`, `gitlab-write`, `teradata`, `sqlserver`, all disabled until configured |
 | `.env.example` | Environment variable names (copy to a git-ignored `.env`) |
 
