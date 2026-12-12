@@ -93,6 +93,9 @@ The `role:reader` role, the `--config` flag and the `@env()` syntax follow gener
 - Add PreToolUse hooks that block SQL containing write or DDL keywords for query tools (see `.kiro/hooks` in this repo once added).
 - Set `chmod 600` on `mcp.json` files and list the environment variables in the IDE "Mcp Approved Env Vars" setting.
 - Never paste credentials into chat, steering or skills.
+- Disclose tools in tiers. Enable only the servers an agent needs, scope its `tools` to `@<server>`, and load detail through skills on demand. Many enabled servers cost context on every turn (see [agent-harness-context-engineering.md](agent-harness-context-engineering.md)).
+- Bound output size: `TOP` or `SAMPLE` for SQL, `per_page` for GitLab lists, line ranges for files. Prefer aggregates, and write large results to a notes file and cite it.
+- Keep database MCP access read-only, and also scan SQL files that agents run from a shell, because a shell bypasses MCP tool matchers.
 
 ## Sources
 
@@ -104,3 +107,4 @@ The `role:reader` role, the `--config` flag and the `@env()` syntax follow gener
 - [Azure-Samples/SQL-AI-samples](https://github.com/Azure-Samples/SQL-AI-samples)
 - [Kiro MCP configuration](https://kiro.dev/docs/mcp/configuration/)
 - [Kiro MCP security best practices](https://kiro.dev/docs/mcp/security/)
+- Repository reference sources: `Jev-Engineering-for-Coding-Agents.pdf`, `Thoughts_on_a_TypeSafe_Coding_Agent.pdf`

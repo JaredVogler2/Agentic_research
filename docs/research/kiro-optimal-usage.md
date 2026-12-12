@@ -111,6 +111,19 @@ Recommendation: use specs for work that needs approval gates. Consider packaging
 5. Treat data returned by MCP tools, and GitLab issue or MR text, as untrusted input. GitLab's documentation warns that the user is responsible for guarding against prompt injection.
 6. Keep each server in its own named entry so tool names and approvals stay unambiguous.
 
+## 9. Context and harness practices
+
+Adapted from the two PDF reference sources, summarized in [agent-harness-context-engineering.md](agent-harness-context-engineering.md). The Jev paper is an independent synthesis and its cost figures are illustrative. Only practices that Kiro configuration can express are adopted.
+
+- Steering (section 1): retrieval is most of the token cost, so keep always-on steering short and put detail in `fileMatch`, `auto` or `manual` files. Steering is "keep in memory", skills are "do this now". Per-area gotchas files use `fileMatch`.
+- Hooks (section 2): `SessionStart` STDOUT and a `PostCompact` agent prompt reload durable notes from `docs/notes/`. The `PostCompact` action type is unverified. A `Manual` hook delegates read-only review to the `reviewer` agent. Command hooks inspect shell commands and the contents of SQL scripts before they run.
+- Agents (section 3): small purpose-built agents with scoped `tools` and a compact return summary avoid hand-offs that reprocess a full transcript. Do not switch models mid-session for small tasks.
+- Skills (section 4): name and description are the snippet tier. Keep descriptions to one clear sentence and move detail to the body or `references/`.
+- MCP (section 5): enable few servers per agent. Powers address the same cost by loading tools on activation.
+- Permissions (section 6): deny `.env*` and `.ssh`, ask on writes outside the repo, allow a read-only set. Data sensitivity decides which agent and provider may see what; see `.kiro/steering/security.md`.
+
+Recommendation: write plan and findings to `docs/notes/`, delegate exploration to read-only agents, and treat every unbounded retrieval as the first thing to fix.
+
 ## Sources
 
 - [Kiro steering](https://kiro.dev/docs/steering/)
@@ -123,3 +136,4 @@ Recommendation: use specs for work that needs approval gates. Consider packaging
 - [Kiro permissions](https://kiro.dev/docs/permissions/)
 - [Kiro powers](https://kiro.dev/docs/powers/)
 - [Kiro specs](https://kiro.dev/docs/specs/)
+- Repository reference sources: `Jev-Engineering-for-Coding-Agents.pdf` and `Thoughts_on_a_TypeSafe_Coding_Agent.pdf` (see [agent-harness-context-engineering.md](agent-harness-context-engineering.md))
