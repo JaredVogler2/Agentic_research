@@ -12,5 +12,6 @@ description: Add or review an MCP server entry in Kiro for GitLab, Teradata, SQL
 5. Add `disabledTools` for destructive tools.
 6. Create an agent in `.kiro/agents/` with `tools` scoped to `@<server>` and `permissions.rules` that allow read tools and deny the rest.
 7. Add a PreToolUse hook matching `@<server>` if the server accepts free-form SQL or commands.
-8. Ask the user to test the connection with a harmless read call. Never test with write tools.
-9. Parse all changed JSON before finishing.
+8. Keep context small: enable the server only for the agent that needs it, keep the skill and steering descriptions to one line, and list only the tools the agent needs. Full tool schemas and docs load on demand.
+9. Ask the user to test the connection with a harmless read call. Never test with write tools.
+10. Parse all changed JSON before finishing.

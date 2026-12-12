@@ -5,8 +5,13 @@ Reads the hook event JSON on STDIN. Exit 2 with a message on STDERR blocks the
 call. Verify the blocking behavior in your Kiro version before relying on it.
 """
 import json
+import os
 import re
 import sys
+
+DB_CLIENT = re.compile(r"\b(sqlcmd|osql|bteq|tdsql|bcp|mssql-cli|usql|isql|invoke-sqlcmd)\b", re.IGNORECASE)
+SQL_FILE = re.compile(r"[^\s\"'<>|;&=]+\.sql\b", re.IGNORECASE)
+MAX_SCRIPT_BYTES = 1000000
 
 BLOCKED = re.compile(
     r"\b(INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|GRANT|REVOKE|"
@@ -32,12 +37,45 @@ def strip_comments_and_literals(sql):
     return re.sub(r"'(?:[^']|'')*'", "''", sql)
 
 
+def scan_shell_command(command):
+    """Return a block message if a database client command would run write SQL."""
+    if not DB_CLIENT.search(command):
+        return None
+    match = BLOCKED.search(strip_comments_and_literals(command))
+    if match:
+        return "command to a database client contains %r" % match.group(1).upper()
+    for name in SQL_FILE.findall(command):
+        path = os.path.expanduser(name)
+        try:
+            if os.path.getsize(path) > MAX_SCRIPT_BYTES:
+                return "script %s is too large to inspect" % name
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                text = handle.read()
+        except OSError:
+            return "script %s cannot be read, so it cannot be inspected" % name
+        match = BLOCKED.search(strip_comments_and_literals(text))
+        if match:
+            return "script %s contains %r" % (name, match.group(1).upper())
+    return None
+
+
 def main():
     try:
         event = json.load(sys.stdin)
     except json.JSONDecodeError:
         return 0
-    for text in strings(event.get("tool_input", {})):
+    tool_input = event.get("tool_input", {})
+    command = tool_input.get("command") if isinstance(tool_input, dict) else None
+    if isinstance(command, str):
+        reason = scan_shell_command(command)
+        if reason:
+            sys.stderr.write(
+                "Blocked by sql_guard: %s. SQL run from a shell is read-only here. "
+                "Ask the user to run write SQL outside the agent.\n" % reason
+            )
+            return 2
+        return 0
+    for text in strings(tool_input):
         match = BLOCKED.search(strip_comments_and_literals(text))
         if match:
             sys.stderr.write(
