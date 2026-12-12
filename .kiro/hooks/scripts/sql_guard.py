@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """PreToolUse guard: block write or DDL SQL sent to database MCP tools.
 
-Reads the hook event JSON on STDIN. Exit 2 with a message on STDERR blocks the
-call. Verify the blocking behavior in your Kiro version before relying on it.
+Reads the hook event JSON on STDIN. Any non-zero exit blocks a PreToolUse
+call and STDERR is sent to the agent (confirmed in
+https://kiro.dev/docs/hooks/actions/); this script uses exit 2.
 """
 import json
 import os
