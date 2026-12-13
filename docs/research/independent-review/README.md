@@ -85,3 +85,15 @@ assert not decision.reuse
 ~~~
 
 Derive scope server-side from the authenticated principal, authorization revision, dataset, normalized query and answer contract. Always authorize the current request. Supply every answer-relevant value, including grouping and attribution, in the contribution. Require a complete source-owned change stream and immutable snapshot identities. Never accept model assertions of completeness. If these guarantees are missing, refresh the authorized summary. The helper operates on order-independent row contributions. It cannot validate joins, detect a lying feed or issue an execution receipt. It is experimental and off by default.
+
+### Verify a separate budget run on the current configuration
+
+Do not overwrite the historical receipt archive. This command intentionally retains the tool's warning about an example-only proxy.
+
+~~~sh
+set -eu
+b=.kiro-validation/current-budget
+python3 benchmark/evidence_budget.py manifest --path . --output "$b/manifest.json"
+python3 benchmark/evidence_budget.py experiment --seeds 32 --rows 200 --head-rows 20 --output-json "$b/experiment.json" --output-receipts "$b/receipts.jsonl" --output-markdown "$b/findings.md"
+python3 benchmark/evidence_budget.py verify-receipts "$b/receipts.jsonl" --experiment "$b/experiment.json" --findings "$b/findings.md" --manifest "$b/manifest.json"
+~~~

@@ -1,5 +1,7 @@
 # Evidence-budgeted progressive disclosure for Kiro coding agents
 
+> Historical result. The committed artifacts bind the original configuration and Python 3.11.15. The SQL guard changed after that run. Use the [pinned archival recipe](independent-review/CITATIONS.md#reproduction-details) to distinguish configuration drift from failed receipt verification. The selector gets the correct predicates as inputs.
+
 ## Abstract
 
 Agentic coding efficiency is often reported as fewer tokens, fewer tools, or shorter prompts. Those measures are incomplete because an agent can become cheaper by losing the evidence needed to complete the task. This paper introduces an evidence-budgeted methodology for Kiro: minimize context and tool output subject to an explicit evidence-preservation constraint, then validate the result through a reproducible configuration manifest and hash-linked execution receipts.
@@ -50,7 +52,7 @@ A variant name such as `optimized` is not enough to reproduce an agent run. The 
 
 Results carrying different configuration digests should not be pooled unless that difference is the declared treatment. This turns configuration drift into a visible experimental variable.
 
-The checked-in configuration currently produces no manifest errors and one actionable warning: the bounding proxy can expose Teradata and SQL Server tools, but the SQL guard does not match `@bounded`. The direct servers are disabled, so this is not an active bypass. It must be resolved before enabling proxied SQL.
+The original snapshot raised a warning for an uncovered proxy. The current guard includes `@bounded`. The manifest warns that this server appears only in example settings. A declaration cannot prove runtime enforcement. Confirm deployed matchers and use read-only database credentials before connecting.
 
 ### 3.2 Define evidence before optimizing context
 
@@ -171,7 +173,7 @@ The fixture generator is deterministic. Each seed places one required critical r
 2. Hash file bytes and record roles without copying file content into the manifest.
 3. Parse JSON configurations and extract server names, tool selectors, permission prefixes, hook matchers, proxy upstreams, and environment-variable names.
 4. Check that selectors and matchers resolve to declared servers.
-5. Detect the known proxied-SQL guard gap and duplicate direct-plus-proxy activation.
+5. Check the enabled proxy SQL guard declaration and duplicate direct-plus-proxy activation.
 6. Serialize the manifest with sorted keys and compact separators.
 7. Compute a SHA-256 digest over the manifest before adding the digest field.
 
@@ -383,9 +385,9 @@ The next step is a controlled live Kiro study. Until that study is run, this rep
 - [Kiro Tool Search](https://kiro.dev/docs/mcp/tool-search/), updated October 15, 2026.
 - [Kiro custom agents](https://kiro.dev/docs/custom-agents/).
 - [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
-- [Jimenez et al., Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793), NeurIPS 2024.
-- [Hu et al., Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models](https://arxiv.org/abs/2510.04618), ICLR 2026.
-- [Yang et al., Context as a Tool: Context Management for Long-Horizon SWE-Agents](https://arxiv.org/abs/2512.22087), 2025.
+- [Yang et al., Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793), NeurIPS 2024.
+- [Zhang et al., Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models](https://arxiv.org/abs/2510.04618), ICLR 2026.
+- [Liu et al., Context as a Tool: Context Management for Long-Horizon SWE-Agents](https://arxiv.org/abs/2512.22087), 2025.
 - [Li et al., ContextBench: A Benchmark for Context Retrieval in Coding Agents](https://arxiv.org/abs/2602.05892), 2026.
 - [Galster et al., Harness Engineering for Agentic AI Coding Tools](https://arxiv.org/abs/2602.14690), 2026.
 
