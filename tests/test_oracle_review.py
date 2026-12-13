@@ -16,6 +16,7 @@ import pytest
 from benchmark.evidence import hidden_patch_grader
 from benchmark.evidence.oracle import LocalCandidate, SQLiteOracle, grade_candidate
 from benchmark.evidence.trial import grade_patch_artifact, isolated_environment, run_coding_participant
+from benchmark.evidence.verify import run_private_suite
 
 TOOL = "get_demo_rework_summary"
 WEEK = {"start_date": "2026-12-01", "end_date": "2026-12-07"}
@@ -203,3 +204,37 @@ def test_reviewer_and_hidden_tests_must_see_same_patch():
     artifact["patch"]["unified_diff"] = "+# public_summary source_ids\n"
     grade = grade_patch_artifact(artifact)
     assert not (grade["hidden_tests_pass"] and grade["review"] == "accept")
+
+
+def test_private_suite_rejects_empty_case_list(tmp_path):
+    path = tmp_path / "private.json"
+    path.write_text(json.dumps({"suite_version": "v1", "generator_version": "v1", "cases": []}))
+    with pytest.raises(ValueError, match="nonempty"):
+        run_private_suite(path, dataset(), [])
+
+
+def test_private_suite_binding_and_recovery_accounting(tmp_path):
+    data = dataset()
+    path = tmp_path / "private.json"
+    private = {"case_id": "opaque", "tool": TOOL, "candidate_result": LocalCandidate(data).call(TOOL, {})}
+    suite = {"suite_version": "s", "generator_version": "g", "cases": [private]}
+    path.write_text(json.dumps(suite))
+    with pytest.raises(ValueError, match="duplicate"):
+        run_private_suite(path, data, ["opaque"])
+    good = run_private_suite(path, data, [])
+    assert good["suite_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert good["status"] == "PASS"
+    assert "opaque" not in json.dumps(good)
+    private["candidate_result"] = {
+        "status": "incomplete", "next_action": {"tool": TOOL + "_page", "arguments": {"page": 2}},
+    }
+    path.write_text(json.dumps(suite))
+    recovery = run_private_suite(path, data, [])
+    assert recovery["published"]["passed"] == 0
+    assert recovery["published"]["categories"] == {"incomplete_requires_expansion": 1}
+    assert recovery["status"] == "FAIL"
+    assert recovery["suite_sha256"] != good["suite_sha256"]
+    del suite["generator_version"]
+    path.write_text(json.dumps(suite))
+    with pytest.raises(ValueError, match="generator_version"):
+        run_private_suite(path, data, [])
