@@ -520,23 +520,22 @@ def test_private_suite_requires_frozen_candidate_results(tmp_path):
         assert "candidate_result" in str(exc)
 
 
-def test_publication_is_exact_and_deterministic(tmp_path):
+def test_publication_rejects_fabricated_pass_document(tmp_path):
     from benchmark.evidence.publication import publish_validation
 
     report_dir = tmp_path / "report"
     report_dir.mkdir()
-    (report_dir / "report.md").write_text("# exact report\n")
-    (report_dir / "summary.json").write_text(json.dumps({
-        "status": "PASS", "mode": "offline", "prior_stage_evidence": [], "overall_accounting": {},
-        "behavioral_metrics": {"verification": {}}, "primary_comparison": {}, "missing_cost_sensitivity": {},
-        "live": {"status": "NOT RUN"}, "artifact_digests": {}, "decisions": {"adoption": {"decision": "NO DECISION"}},
-    }))
-    out = tmp_path / "published"
-    report_path, summary_path = publish_validation(report_dir, out)
-    assert report_path.read_text() == "# exact report\n"
-    first = summary_path.read_bytes()
-    publish_validation(report_dir, out)
-    assert summary_path.read_bytes() == first
+    (report_dir / "report.md").write_text("# fabricated report\n")
+    (report_dir / "summary.json").write_text(json.dumps({"status": "PASS"}))
+    fixtures = tmp_path / "fixtures"
+    fixtures.mkdir()
+    (fixtures / "demo_jobs.json").write_text("{}")
+    (fixtures / "expected_results.json").write_text("{}")
+    try:
+        publish_validation(report_dir, tmp_path / "published", fixtures, tmp_path / "trial", tmp_path / "run")
+        assert False, "fabricated PASS document must not publish"
+    except ValueError as exc:
+        assert "independently rebuilt Stage 08" in str(exc)
 
 
 def test_report_and_publication_reject_missing_prior_stages(tmp_path):
@@ -554,7 +553,20 @@ def test_report_and_publication_reject_missing_prior_stages(tmp_path):
     result = run_report(fixtures, trial, report_dir, tmp_path / "missing-stages")
     assert result["status"] == "DIAGNOSTIC"
     try:
-        publish_validation(report_dir, tmp_path / "published")
+        publish_validation(report_dir, tmp_path / "published", fixtures, trial, tmp_path / "missing-stages")
         assert False, "diagnostic report must not publish"
     except ValueError as exc:
-        assert "passing Stage 08" in str(exc)
+        assert "passing independently rebuilt Stage 08" in str(exc)
+
+
+def test_controller_provenance_must_match_current_prior_stage_hashes():
+    from benchmark.evidence.report import controller_upstream_provenance_matches
+
+    prior = [
+        {"path": "01-replay/replay.json", "status": "PASS", "sha256": "a" * 64, "schema_version": 1},
+        {"path": "06-controller/summary.json", "status": "PASS", "sha256": "b" * 64, "schema_version": 1},
+    ]
+    controller = {"manifest": {"upstream_artifacts": [dict(prior[0])]}}
+    assert controller_upstream_provenance_matches(prior, controller) is True
+    controller["manifest"]["upstream_artifacts"][0]["sha256"] = "c" * 64
+    assert controller_upstream_provenance_matches(prior, controller) is False

@@ -91,6 +91,9 @@ def build_parser():
 
     publish = subparsers.add_parser("publish", help="publish a deterministic sanitized Stage 08 snapshot")
     publish.add_argument("--report-dir", required=True, help="passing Stage 08 report directory")
+    publish.add_argument("--fixtures", required=True, help="frozen fixture directory used by Stage 08")
+    publish.add_argument("--trial-dir", required=True, help="frozen Stage 07 trial directory")
+    publish.add_argument("--run-root", required=True, help="root containing Stages 01 through 06")
     publish.add_argument("--out", default="docs/research/validation-results", help="tracked review-package directory")
     return parser
 
@@ -188,7 +191,9 @@ def main(argv=None):
             print("ERROR: %s" % error, file=sys.stderr)
         return 0 if result["status"] == "PASS" else 1
     if args.command == "publish":
-        report_path, summary_path = publish_validation(args.report_dir, args.out)
+        report_path, summary_path = publish_validation(
+            args.report_dir, args.out, args.fixtures, args.trial_dir, args.run_root
+        )
         print("PASS: %s %s" % (report_path, summary_path))
         return 0
     return 2

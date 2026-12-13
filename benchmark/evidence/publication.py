@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from .report import build_analysis, render_report
+
 
 def compact_summary(summary):
     overall = summary.get("overall_accounting") or {}
@@ -32,16 +34,20 @@ def compact_summary(summary):
     }
 
 
-def publish_validation(report_dir, out):
+def publish_validation(report_dir, out, fixtures, trial_dir, run_root):
     report_dir = Path(report_dir).resolve()
     out = Path(out).resolve()
     report_text = (report_dir / "report.md").read_text(encoding="utf-8")
     summary = json.loads((report_dir / "summary.json").read_text(encoding="utf-8"))
-    if summary.get("status") != "PASS":
-        raise ValueError("only a passing Stage 08 report can be published")
+    rebuilt = build_analysis(fixtures, trial_dir, run_root)
+    if rebuilt.get("status") != "PASS" or rebuilt.get("errors"):
+        raise ValueError("only a passing independently rebuilt Stage 08 bundle can be published")
+    canonical_report = render_report(rebuilt)
+    if summary != rebuilt or report_text != canonical_report:
+        raise ValueError("Stage 08 report or summary differs from independent rebuild")
     out.mkdir(parents=True, exist_ok=True)
     report_path = out / "offline-validation-report.md"
     summary_path = out / "offline-validation-summary.json"
-    report_path.write_text(report_text, encoding="utf-8")
-    summary_path.write_text(json.dumps(compact_summary(summary), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    report_path.write_text(canonical_report, encoding="utf-8")
+    summary_path.write_text(json.dumps(compact_summary(rebuilt), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return report_path, summary_path

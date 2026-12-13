@@ -644,6 +644,12 @@ def load_prior_stage_evidence(run_root):
     return records, errors
 
 
+def controller_upstream_provenance_matches(prior_stage_evidence, controller_document):
+    expected = [item for item in prior_stage_evidence if not item["path"].startswith("06-controller/")]
+    recorded = (controller_document.get("manifest") or {}).get("upstream_artifacts")
+    return recorded == expected
+
+
 def build_analysis(fixtures, trial_dir, run_root):
     loaded, errors = validate_inputs(trial_dir, fixtures)
     if loaded is None:
@@ -695,6 +701,8 @@ def build_analysis(fixtures, trial_dir, run_root):
     controller_path = run_root / "06-controller/summary.json"
     if controller_path.is_file():
         controller_doc = json.loads(controller_path.read_text())
+        if not controller_upstream_provenance_matches(prior_stage_evidence, controller_doc):
+            errors.append("Stage 06 upstream artifact digests differ from current Stages 01-05")
         controller = {
             "mode": controller_doc["manifest"]["mode"],
             "rescued": controller_doc["rescued_active_tasks"],
