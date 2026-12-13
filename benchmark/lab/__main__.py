@@ -26,6 +26,12 @@ def build_parser():
         if command != "bootstrap":
             sub = commands.add_parser(command, help="Stage %s" % spec.stage)
             sub.add_argument("--run-root", required=True, help="private root .kiro-validation/lab/<run-id>")
+            if command == "pilot":
+                sub.add_argument("--live", action="store_true", help="operator-only live pilot; refuses without "
+                                 "every prerequisite")
+                sub.add_argument("--plan", help="committed machine-readable pilot plan (live only)")
+                sub.add_argument("--approval", help="operator approval record bound to the plan digest (live only)")
+                sub.add_argument("--budget-credits", help="positive finite credit ceiling (live only)")
 
     verify = commands.add_parser("verify", help="verify completed bundles against trusted records")
     verify.add_argument("--run-root", required=True)
@@ -60,6 +66,9 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     if args.command == "verify":
         return _verify(args)
+    if args.command == "pilot" and any(getattr(args, k) for k in ("live", "plan", "approval", "budget_credits")):
+        from . import pilot
+        return pilot.live_main(args)
     spec = registry.SPECS[args.command]
     execute = registry.implementation(args.command)
     options = {key: value for key, value in vars(args).items() if key not in ("command", "run_root")}

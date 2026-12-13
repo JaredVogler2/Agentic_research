@@ -106,6 +106,19 @@ SPECS = {
         plan="%s/plans/12-handoff.md" % LAB_DOCS, requires=("09-delegation", "10-specs", "11-context"),
         next_command=_next("pilot"), tests=("tests/test_lab_handoff.py",),
     ),
+    "pilot": StageSpec(
+        stage="13-pilot", command="pilot",
+        measured=SHARED + ("benchmark/lab/pilot.py", "benchmark/lab/pilot_server.py", "benchmark/lab/pilot_agent.py",
+                           "benchmark/lab/scripted_agent.py", "benchmark/lab/acp.py", "benchmark/lab/acp_demo.py",
+                           "benchmark/lab/mcp.py", "benchmark/lab/claims.py", "benchmark/lab/oracle.py",
+                           "benchmark/lab/families.py", "benchmark/lab/freshness.py", "benchmark/lab/handoff.py",
+                           "benchmark/lab/specs.py", "benchmark/lab/spec_fixture", "benchmark/evidence/membership.py",
+                           "benchmark/evidence/view_audit.py", "%s/plans/13-pilot-v2.json" % LAB_DOCS),
+        plan="%s/plans/13-pilot-v2.md" % LAB_DOCS,
+        requires=("00-bootstrap", "01-oracle", "02-synthesis", "03-expansion", "04-freshness", "05-acp", "06-claims",
+                  "07-compaction", "08-routing", "09-delegation", "10-specs", "11-context", "12-handoff"),
+        next_command=_next("analysis"), tests=("tests/test_lab_pilot.py",),
+    ),
 }
 
 
@@ -150,6 +163,9 @@ def implementation(command):
     if command == "handoff":
         from . import handoff
         return handoff.execute
+    if command == "pilot":
+        from . import pilot
+        return pilot.execute
     raise KeyError(command)
 
 
@@ -169,4 +185,7 @@ def mcp_handler(name):
     if name == "acpdemo":
         from . import acp_demo
         return acp_demo.McpHandler
+    if name == "pilot":
+        from . import pilot_server
+        return pilot_server.McpHandler
     raise KeyError(name)
