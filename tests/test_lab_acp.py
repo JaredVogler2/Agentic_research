@@ -106,7 +106,7 @@ def test_catalog_refuses_missing_shell_url_and_browser_supplied_fields(harness):
 def test_default_and_invalid_live_invocations_never_launch(tmp_path):
     os.chmod(tmp_path, 0o700)
     live, launched, missing = acp.live_controls(tmp_path, {"PATH": os.environ["PATH"]})
-    assert set(live) == set(PLAN["live_controls"]) and all(v["refused"] for v in live.values())
+    assert set(live) == set(PLAN["live_controls"]) and all(v["blocked"] for v in live.values())
     assert launched is False and "explicit --live switch" in missing
 
 

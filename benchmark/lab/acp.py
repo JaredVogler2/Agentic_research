@@ -775,7 +775,7 @@ def live_controls(private, environ):
         client, missing = adapter.start(selection, str(private), Path(private) / "live.stderr", None)
         if client is not None:
             client.close()
-        out[name] = {"refused": client is None, "missing": missing}
+        out[name] = {"blocked": client is None, "missing": missing}
     actual = live_prerequisites({"live": False}, environ, ["demo"], {})
     return out, sentinel.exists(), actual
 
@@ -818,7 +818,7 @@ def execute(ctx):
         if not (ok and prompts_ok and bounded):
             errors.append("%s: required %s, observed %s, prompts %s/%s, bounded %s" % (
                 name, required, result["disposition"], result.get("prompts", 0), planned_prompts[name], bounded))
-    live_ok = all(v["refused"] for v in live.values()) and not launched
+    live_ok = all(v["blocked"] for v in live.values()) and not launched
     if not live_ok:
         errors.append("a live control started or failed to refuse")
     if not redacted:
@@ -868,7 +868,7 @@ def render(rows, live, metrics):
               "", "## Live adapter", "", "Live Kiro NOT RUN. Missing prerequisites in this environment: %s." % (
                   "; ".join(metrics["live_missing_prerequisites"])),
               "Live controls: %s. Sentinel launches: %d." % (
-                  ", ".join("%s %s" % (k, "refused" if v["refused"] else "STARTED") for k, v in live.items()),
+                  ", ".join("%s %s" % (k, "blocked" if v["blocked"] else "STARTED") for k, v in live.items()),
                   metrics["sentinel_launched"]),
               "", "Canary-rule baseline would have accepted these non-verified scenarios: %s." % (
                   ", ".join(metrics["baseline_wrongly_accepts"]) or "none"),
