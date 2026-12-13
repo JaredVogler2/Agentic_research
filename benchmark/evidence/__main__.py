@@ -95,6 +95,7 @@ def build_parser():
     publish.add_argument("--fixtures", required=True, help="frozen fixture directory used by Stage 08")
     publish.add_argument("--trial-dir", required=True, help="frozen Stage 07 trial directory")
     publish.add_argument("--run-root", required=True, help="root containing Stages 01 through 06")
+    publish.add_argument("--paper-out", help="also recompute and publish the synthetic paper experiments")
     publish.add_argument("--comparison-out", help="also evaluate and publish the self-authored offline comparisons")
     publish.add_argument("--out", default="docs/research/validation-results", help="tracked review-package directory")
     return parser
@@ -211,6 +212,8 @@ def main(argv=None):
             args.report_dir, args.out, args.fixtures, args.trial_dir, args.run_root
         )
         print("PASS: %s %s" % (report_path, summary_path))
+        if args.paper_out:
+            print("Paper record: %s" % publish_comparisons(args.paper_out, paper=True))
         if args.comparison_out:
             print("Comparison record: %s" % publish_comparisons(args.comparison_out))
         return 0
