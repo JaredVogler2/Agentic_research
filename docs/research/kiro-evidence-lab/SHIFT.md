@@ -1,0 +1,3 @@
+# Additional diagnostic, after the original warehouse analysis
+
+The selected fields retained sufficiency under the planned zone moves. The ambiguity test used by the selective arm relies on fixed shelf locations. Before scoring that arm on the same 216 moved states, predict at least one silent error. Compare plain, compiled and unchanged selective decoders without refitting. Count exact SQL matches and calls per arm, and selective errors conditional on stopping after one result. Keep exceptions in the denominator. Require all 216 correct to recommend transfer. This is exploratory and was motivated by the first results. No change to the original decision rules.
