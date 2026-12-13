@@ -1,5 +1,5 @@
 {
-  "config_digest": "9a8910a0568cbae23ab7210ea275db8d2f62bbd721199857d8d3fe34c3337b02",
+  "config_digest": "431496ea57202423824da1d4487d67241a8d799ced19f14423c20ca60be4823e",
   "files": [
     {
       "bytes": 1551,
@@ -188,10 +188,10 @@
       "sha256": "59133e72011945d127d31bdd54351362b26f1265f32bad029574c9d706132f7c"
     },
     {
-      "bytes": 36887,
+      "bytes": 37911,
       "path": "proxy/kiro_mcp_proxy.py",
       "role": "proxy-implementation",
-      "sha256": "d2d45db018b0cb060222878421cfc99bfdbcd2b6a82dba29c5d8068a3ef5d22f"
+      "sha256": "ac0e45705447233564a4d5fabf4234dea1f65244d1015ff961707295d28baea7"
     },
     {
       "bytes": 1136,

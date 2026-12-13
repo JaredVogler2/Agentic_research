@@ -456,3 +456,15 @@ def test_total_without_terminal_marker_is_not_complete(tmp_path):
     assert observed["fetched_rows"] == 1
     assert observed["terminal_evidence"] is False
     assert observed["continuation_present"] is None
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX symlink and ownership semantics")
+def test_private_telemetry_rejects_symlink_redirection(tmp_path):
+    module = runpy.run_path(str(PROXY))
+    target = tmp_path / "target.jsonl"
+    target.write_text("original\n")
+    link = tmp_path / "events.jsonl"
+    link.symlink_to(target)
+    with pytest.raises(OSError, match="non-symlink"):
+        module["append_private_jsonl"](str(link), "forged")
+    assert target.read_text() == "original\n"

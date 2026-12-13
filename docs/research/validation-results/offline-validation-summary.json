@@ -8,8 +8,8 @@
     "assignments.json": "fb08e0ab10da4320ef98d8fb9933961af18f11b6fd569942154605441df057d2",
     "attempts.jsonl": "9f6951b7d37b74921abccaef539f9e2e74d226c7478c61931754a9f39b85f2df",
     "grades.jsonl": "4696d6f615a918fa6f5ca0ce717dafd1847d48a873716518bd41107a74ff8b25",
-    "manifest.json": "41a914bd4b6b00d4178b8029bd6b1f61732cc01d98911c19109a08ad0d25fa61",
-    "summary.json": "4cd19d3a34c7ad287c22e91aa3381055cd7e816472ddc71cb61c6486638ff3a5"
+    "manifest.json": "7f943bfb6aff2f462773626be6ef413d800721d03eb1b45996e9d6d98ade84bd",
+    "summary.json": "fbe095cf3a800b1fe5def2f94dd8c9ff0ead05ccf3a2468957c084737583972d"
   },
   "decision": {
     "basis": "retain the simpler domain summary and exact view as trial arms; do not claim Kiro savings without confirmatory live evidence",

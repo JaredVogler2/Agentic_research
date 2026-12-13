@@ -241,6 +241,10 @@ def run_verify(fixtures, private_suite=None):
         "suite_version": SUITE_VERSION,
         "status": status,
         "source_revision": ACP_REVISION,
+        "implementation_digests": {
+            "verify": __import__("hashlib").sha256(Path(__file__).read_bytes()).hexdigest(),
+            "oracle": __import__("hashlib").sha256(Path(__file__).with_name("oracle.py").read_bytes()).hexdigest(),
+        },
         "fixture_digest": fixture_digest(fixture),
         "fingerprints": fingerprints,
         "candidate_boundary": "LocalCandidate.call(tool, arguments) -> result object",

@@ -7,7 +7,8 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .oracle import load_fixture
+from .oracle import fixture_digest as canonical_fixture_digest, load_fixture
+from .preflight import ACP_REVISION, EXPECTED_BLOBS, git_blob_id
 from .trial import build_manifest as build_trial_manifest, expected_attempt_measurements, independent_grade
 
 REPORT_VERSION = "validation-report-v1"
@@ -588,8 +589,15 @@ def validate_inputs(trial_dir, fixtures=None):
     }, errors
 
 
-def load_prior_stage_evidence(run_root):
+def load_prior_stage_evidence(run_root, fixtures=None, repository_root=None):
     root = Path(run_root).resolve()
+    fixture_root = Path(fixtures).resolve() if fixtures is not None else None
+    repository_root = Path(repository_root).resolve() if repository_root is not None else Path(__file__).resolve().parents[2]
+    implementation_root = Path(__file__).resolve().parent
+    fixture = load_fixture(fixture_root) if fixture_root is not None else None
+    expected_fixture_digest = canonical_fixture_digest(fixture) if fixture is not None else None
+    expected_demo_blob = git_blob_id((fixture_root / "demo_jobs.json").read_bytes()) if fixture_root is not None else None
+    expected_expected_blob = git_blob_id((fixture_root / "expected_results.json").read_bytes()) if fixture_root is not None else None
     paths = [
         root / "01-replay/replay.json", root / "02-verify/verify.json", root / "03-views/views.json",
         root / "04-metering/summary.json", root / "05-canary/case-report.json",
@@ -611,24 +619,71 @@ def load_prior_stage_evidence(run_root):
         valid_shape = True
         if relative == "01-replay/replay.json":
             fingerprints = document.get("fingerprints") or {}
-            required_fingerprints = {"demo_jobs", "expected_results", "proxy", "fake_upstream"}
+            required_fingerprints = {
+                "demo_jobs": EXPECTED_BLOBS["demo_jobs.json"],
+                "expected_results": EXPECTED_BLOBS["expected_results.json"],
+                "proxy": EXPECTED_BLOBS["proxy/kiro_mcp_proxy.py"],
+                "fake_upstream": EXPECTED_BLOBS["tests/proxy/fake_upstream.py"],
+            }
             valid_shape = (
                 document.get("assertion_summary") == {"total": 74, "passed": 74, "failed": 0}
-                and set(fingerprints) == required_fingerprints
-                and all(item.get("exists") is True and item.get("matches") is True and item.get("actual_git_blob") == item.get("expected_git_blob") for item in fingerprints.values())
+                and set(fingerprints) == set(required_fingerprints)
+                and all(
+                    fingerprints[name].get("exists") is True
+                    and fingerprints[name].get("matches") is True
+                    and fingerprints[name].get("expected_git_blob") == expected_blob
+                    and fingerprints[name].get("actual_git_blob") == expected_blob
+                    for name, expected_blob in required_fingerprints.items()
+                )
+                and document.get("implementation_sha256") == hashlib.sha256((implementation_root / "replay.py").read_bytes()).hexdigest()
             )
         elif relative == "02-verify/verify.json":
             counts = document.get("counts") or {}
-            valid_shape = counts.get("public_total") == 11 and counts.get("mutants_total") == 6 and counts.get("proper_recoveries") == 1 and isinstance(document.get("fixture_digest"), str)
+            digests = document.get("implementation_digests") or {}
+            valid_shape = (
+                counts.get("public_total") == 11 and counts.get("mutants_total") == 6 and counts.get("proper_recoveries") == 1
+                and document.get("source_revision") == ACP_REVISION
+                and document.get("fixture_digest") == expected_fixture_digest
+                and document.get("fingerprints") == {"demo_jobs": expected_demo_blob, "expected_results": expected_expected_blob}
+                and digests.get("verify") == hashlib.sha256((implementation_root / "verify.py").read_bytes()).hexdigest()
+                and digests.get("oracle") == hashlib.sha256((implementation_root / "oracle.py").read_bytes()).hexdigest()
+            )
         elif relative == "03-views/views.json":
             wire = document.get("wire") or {}
-            valid_shape = document.get("view_schema_version") == "1.0.0" and (wire.get("direct") or {}).get("validation", {}).get("passed") is True and (wire.get("proxy") or {}).get("validation", {}).get("passed") is True and len(document.get("cases") or []) >= 6
+            digests = document.get("implementation_digests") or {}
+            valid_shape = (
+                document.get("view_schema_version") == "1.0.0"
+                and document.get("fixture_blob") == EXPECTED_BLOBS["demo_jobs.json"]
+                and digests.get("views") == hashlib.sha256((implementation_root / "views.py").read_bytes()).hexdigest()
+                and digests.get("view_server") == hashlib.sha256((implementation_root / "view_server.py").read_bytes()).hexdigest()
+                and digests.get("working_proxy") == hashlib.sha256((repository_root / "proxy/kiro_mcp_proxy.py").read_bytes()).hexdigest()
+                and (wire.get("direct") or {}).get("validation", {}).get("passed") is True
+                and (wire.get("proxy") or {}).get("validation", {}).get("passed") is True
+                and len(document.get("cases") or []) >= 6
+            )
         elif relative == "04-metering/summary.json":
             locked = document.get("locked_regression") or {}
-            valid_shape = locked.get("direct_text_characters") == 4142 and locked.get("fetched_text_characters") == 829 and locked.get("coverage") == "partial" and not document.get("errors")
+            revisions = document.get("fixture_revisions") or {}
+            valid_shape = (
+                locked.get("direct_text_characters") == 4142 and locked.get("fetched_text_characters") == 829 and locked.get("coverage") == "partial"
+                and revisions.get("demo_jobs_blob") == EXPECTED_BLOBS["demo_jobs.json"]
+                and revisions.get("proxy_blob_locked") == EXPECTED_BLOBS["proxy/kiro_mcp_proxy.py"]
+                and revisions.get("fake_blob_locked") == EXPECTED_BLOBS["tests/proxy/fake_upstream.py"]
+                and revisions.get("working_proxy_sha256") == hashlib.sha256((repository_root / "proxy/kiro_mcp_proxy.py").read_bytes()).hexdigest()
+                and revisions.get("metering_implementation_sha256") == hashlib.sha256((implementation_root / "metering.py").read_bytes()).hexdigest()
+                and not document.get("errors")
+            )
         elif relative == "05-canary/case-report.json":
             direct = document.get("direct_control") or {}
-            valid_shape = direct.get("evidence_state") == "verified_direct_mcp" and direct.get("server_log_matches") == 1 and document.get("prompt_count") == 11 and document.get("live", {}).get("status") == "LIVE_NOT_RUN"
+            digests = document.get("implementation_digests") or {}
+            valid_shape = (
+                direct.get("evidence_state") == "verified_direct_mcp" and direct.get("server_log_matches") == 1
+                and (direct.get("receipt") or {}).get("snapshotId") == expected_fixture_digest
+                and document.get("prompt_count") == 11 and document.get("live", {}).get("status") == "LIVE_NOT_RUN"
+                and digests.get("canary") == hashlib.sha256((implementation_root / "canary.py").read_bytes()).hexdigest()
+                and digests.get("scripted_acp_agent") == hashlib.sha256((implementation_root / "scripted_acp_agent.py").read_bytes()).hexdigest()
+                and digests.get("view_server") == hashlib.sha256((implementation_root / "view_server.py").read_bytes()).hexdigest()
+            )
         elif relative == "06-controller/summary.json":
             valid_shape = (
                 document.get("status") == "PASS"
@@ -695,7 +750,7 @@ def build_analysis(fixtures, trial_dir, run_root):
         errors.append("synthetic accounting checks failed")
 
     run_root = Path(run_root).resolve()
-    prior_stage_evidence, prior_stage_errors = load_prior_stage_evidence(run_root)
+    prior_stage_evidence, prior_stage_errors = load_prior_stage_evidence(run_root, fixtures)
     errors.extend(prior_stage_errors)
     controller = None
     controller_path = run_root / "06-controller/summary.json"

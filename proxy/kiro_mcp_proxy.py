@@ -30,6 +30,7 @@ import sys
 import tempfile
 import uuid
 import shutil
+import stat
 import threading
 import time
 import urllib.error
@@ -67,7 +68,28 @@ def log(msg):
 
 
 def append_private_jsonl(path, line):
+    path = os.path.abspath(path)
+    parent = os.path.dirname(path) or "."
+    parent_stat = os.stat(parent, follow_symlinks=False)
+    if not stat.S_ISDIR(parent_stat.st_mode):
+        raise OSError("telemetry parent is not a directory")
+    if os.name == "posix":
+        if parent_stat.st_uid != os.getuid():
+            raise OSError("telemetry parent is not owned by current user")
+        if stat.S_IMODE(parent_stat.st_mode) & 0o077:
+            raise OSError("telemetry parent must be private (0700 or stricter)")
+    try:
+        existing = os.lstat(path)
+    except FileNotFoundError:
+        existing = None
+    if existing is not None:
+        if stat.S_ISLNK(existing.st_mode) or not stat.S_ISREG(existing.st_mode):
+            raise OSError("telemetry path must be a regular non-symlink file")
+        if os.name == "posix" and existing.st_uid != os.getuid():
+            raise OSError("telemetry file is not owned by current user")
     flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
     descriptor = os.open(path, flags, 0o600)
     try:
         if os.name == "posix":

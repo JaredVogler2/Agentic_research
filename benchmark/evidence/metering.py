@@ -341,6 +341,8 @@ def run_metering(fixtures, out, repository_root, research_sources):
     repository_root = Path(repository_root).resolve()
     research_sources = Path(research_sources).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    if os.name == "posix":
+        os.chmod(out, 0o700)
     errors = []
     locked_proxy_path = research_sources / "proxy/kiro_mcp_proxy.py"
     locked_fake_path = research_sources / "tests/proxy/fake_upstream.py"

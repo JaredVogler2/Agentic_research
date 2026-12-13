@@ -164,6 +164,7 @@ def run_replay(fixtures, research_sources, wrong_expectation=False):
         "run_mode": "offline-local-python-replay",
         "source_revisions": {"agentic_research": RESEARCH_REVISION, "acp_test": ACP_REVISION},
         "python_version": platform.python_version(),
+        "implementation_sha256": __import__("hashlib").sha256(Path(__file__).read_bytes()).hexdigest(),
         "fingerprints": fingerprints,
         "measured_units": ["characters", "rows", "subsets", "edits"],
         "unmeasured_units": ["tokens", "dollars", "Kiro credits", "live agent quality"],

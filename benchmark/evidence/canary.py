@@ -266,6 +266,11 @@ def run_canary(fixtures, out, repository_root, live=False, budget_credits=None, 
     counts = Counter(record["evidence_state"] for record in scripted)
     report = {
         "schema_version": 1,
+        "implementation_digests": {
+            "canary": __import__("hashlib").sha256(Path(__file__).read_bytes()).hexdigest(),
+            "scripted_acp_agent": __import__("hashlib").sha256(Path(__file__).with_name("scripted_acp_agent.py").read_bytes()).hexdigest(),
+            "view_server": __import__("hashlib").sha256(Path(__file__).with_name("view_server.py").read_bytes()).hexdigest(),
+        },
         "status": "PASS" if not errors else "FAIL",
         "mode": mode,
         "run_id": relative_run.replace("/", "-"),

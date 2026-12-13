@@ -608,6 +608,11 @@ def run_views(fixtures, out, repository_root):
     report = {
         "schema_version": 1,
         "view_schema_version": VIEW_SCHEMA_VERSION,
+        "implementation_digests": {
+            "views": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "view_server": hashlib.sha256(Path(__file__).with_name("view_server.py").read_bytes()).hexdigest(),
+            "working_proxy": hashlib.sha256((repository_root / "proxy/kiro_mcp_proxy.py").read_bytes()).hexdigest(),
+        },
         "status": "PASS" if not errors else "FAIL",
         "fixture_blob": git_blob_id(fixture_path.read_bytes()),
         "input_schema": INPUT_SCHEMA,
