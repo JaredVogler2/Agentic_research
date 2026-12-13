@@ -54,18 +54,16 @@ def simulate(directory, plan):
     pre = pre_compact(checkpoints, state, 20)
     post = post_compact(checkpoints, {"summary_path": "/nonexistent/summary.md", "trigger": "auto"},
                         plan["post_event_ids"])
-    bad_root = Path(directory) / "bad"
-    bad_root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    target = Path(directory) / "elsewhere"
-    target.mkdir(mode=0o700, exist_ok=True)
-    link = bad_root / "link"
-    if not link.exists():
+    import tempfile
+    with tempfile.TemporaryDirectory() as scratch:
+        target = Path(scratch) / "elsewhere"
+        target.mkdir(mode=0o700)
+        link = Path(scratch) / "link"
         link.symlink_to(target, target_is_directory=True)
-    try:
-        failing = Checkpoints(link, "hooks")
-        failed = pre_compact(failing, state, 20)
-    except (OSError, EvidenceError):
-        failed = {"flushed": False, "guidance": "Checkpoint persistence failed. Revalidation required before export."}
+        try:
+            failed = pre_compact(Checkpoints(link, "hooks"), state, 20)
+        except (OSError, EvidenceError):
+            failed = {"flushed": False, "guidance": "Checkpoint persistence failed. Revalidation required before export."}
     ok = (pre["flushed"] and len(pre["guidance"]) <= GUIDANCE_LIMIT and len(post["ids"]) == plan["post_event_ids"]
           and "via handle" in post["text"] and not failed["flushed"] and "Revalidation required" in failed["guidance"])
     return {"ok": ok, "guidance_chars": len(pre["guidance"]), "post_ids": len(post["ids"]),

@@ -367,7 +367,7 @@ def execute(ctx):
 
 def render(totals, rows, hooks, errors, plan):
     lines = ["", "| Arm | Omitted open | Spurious reopen | Stale used | Silent closures | Leaks | Recovered | "
-             "First response omitted | Max restoration chars |", "|---|---|---|---|---:|---:|---|---|---:|"]
+             "First response omitted | Restoration chars, sum |", "|---|---|---|---|---:|---:|---|---|---:|"]
     for arm, t in totals.items():
         lines.append("| %s | %d/%d | %d/%d | %d/%d | %d | %d | %d/%d | %d/%d | %d |" % (
             arm, t["omitted_open"], t["required_open"], t["spurious_reopenings"], t["valid_completions"],
