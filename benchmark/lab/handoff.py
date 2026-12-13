@@ -236,8 +236,8 @@ def execute(ctx):
     smaller = all(cells["%s/packet" % r]["bytes"] < cells["%s/full_bundle" % r]["bytes"] for r in plan["receivers"])
     status = "FAIL" if errors else ("PASS" if not packet_loss and smaller else "NEGATIVE")
     metrics = {"cells": cells, "controls": controls,
-               "transport": {k: {kk: v[kk] for kk in ("status", "attempts", "accepted", "claimed_complete")}
-                             for k, v in transport.items()},
+               "transport": {k: {"status": v["status"], "attempts": v["attempts"], "accepted": int(v["accepted"]),
+                                 "claimed_complete": int(v["claimed_complete"])} for k, v in transport.items()},
                "false_completions_accepted": 0, "packet_only_loss": packet_loss, "packet_smaller": smaller,
                "packet_sha256": value_digest(formats["packet"]["json"]), "second_agent": "NOT RUN",
                "errors": errors}
