@@ -70,34 +70,48 @@ def log(msg):
 def append_private_jsonl(path, line):
     path = os.path.abspath(path)
     parent = os.path.dirname(path) or "."
-    parent_stat = os.stat(parent, follow_symlinks=False)
-    if not stat.S_ISDIR(parent_stat.st_mode):
-        raise OSError("telemetry parent is not a directory")
-    if os.name == "posix":
-        if parent_stat.st_uid != os.getuid():
-            raise OSError("telemetry parent is not owned by current user")
-        if stat.S_IMODE(parent_stat.st_mode) & 0o077:
-            raise OSError("telemetry parent must be private (0700 or stricter)")
-    try:
-        existing = os.lstat(path)
-    except FileNotFoundError:
-        existing = None
-    if existing is not None:
-        if stat.S_ISLNK(existing.st_mode) or not stat.S_ISREG(existing.st_mode):
-            raise OSError("telemetry path must be a regular non-symlink file")
-        if os.name == "posix" and existing.st_uid != os.getuid():
-            raise OSError("telemetry file is not owned by current user")
-    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
-    if hasattr(os, "O_NOFOLLOW"):
-        flags |= os.O_NOFOLLOW
-    descriptor = os.open(path, flags, 0o600)
+    parent_fd = None
     try:
         if os.name == "posix":
-            os.fchmod(descriptor, 0o600)
-        with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as fh:
-            fh.write(line + "\n")
+            if not hasattr(os, "O_NOFOLLOW"):
+                raise OSError("telemetry requires no-follow file opens")
+            parent_fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            parent_stat = os.fstat(parent_fd)
+            if parent_stat.st_uid != os.getuid():
+                raise OSError("telemetry parent is not owned by current user")
+            if stat.S_IMODE(parent_stat.st_mode) & 0o077:
+                raise OSError("telemetry parent must be private (0700 or stricter)")
+            # Pin writes to the directory we checked, even if its pathname moves.
+            path = os.path.basename(path)
+        elif not stat.S_ISDIR(os.stat(parent, follow_symlinks=False).st_mode):
+            raise OSError("telemetry parent is not a directory")
+        try:
+            existing = os.stat(path, dir_fd=parent_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            existing = None
+        if existing is not None and not stat.S_ISREG(existing.st_mode):
+            raise OSError("telemetry path must be a regular non-symlink file")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        if os.name == "posix":
+            flags |= os.O_NOFOLLOW | os.O_NONBLOCK
+        descriptor = os.open(path, flags, 0o600, dir_fd=parent_fd)
+        try:
+            opened = os.fstat(descriptor)
+            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                raise OSError("telemetry requires a regular file with one link")
+            if existing is not None and not os.path.samestat(existing, opened):
+                raise OSError("telemetry file changed while opening")
+            if os.name == "posix":
+                if opened.st_uid != os.getuid():
+                    raise OSError("telemetry file is not owned by current user")
+                os.fchmod(descriptor, 0o600)
+            with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as fh:
+                fh.write(line + "\n")
+        finally:
+            os.close(descriptor)
     finally:
-        os.close(descriptor)
+        if parent_fd is not None:
+            os.close(parent_fd)
 
 
 # ---------------------------------------------------------------- config
@@ -901,9 +915,9 @@ def main(argv=None):
     ap.add_argument("--config", default=os.environ.get("KIRO_MCP_PROXY_CONFIG"),
                     help="path to proxy config JSON (or env KIRO_MCP_PROXY_CONFIG)")
     ap.add_argument("--stats-file", default=os.environ.get("KIRO_MCP_PROXY_STATS"),
-                    help="append per-call JSONL stats (raw_chars, returned_chars, truncated)")
+                    help="append JSONL stats in an existing private directory (POSIX 0700)")
     ap.add_argument("--events-file", default=os.environ.get("KIRO_MCP_PROXY_EVENTS"),
-                    help="append opt-in issued/completed experiment telemetry as JSONL")
+                    help="append JSONL experiment events in an existing private directory (POSIX 0700)")
     ap.add_argument("--version", action="version", version="kiro-mcp-proxy " + VERSION)
     args = ap.parse_args(argv)
     if not args.config:

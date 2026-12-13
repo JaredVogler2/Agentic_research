@@ -47,6 +47,10 @@ uvx --from ./proxy kiro-mcp-proxy --config /path/to/proxy.json
 
 The config path can also come from `KIRO_MCP_PROXY_CONFIG`. `--stats-file <path>` appends one JSON line per call with `tool`, `raw_chars`, `returned_chars`, `truncated`. The `rough_tokens_est_chars_div_4` field is a rough estimate (characters divided by 4), not a tokenizer count and not billing.
 
+**Migrating stats files.** Both `--stats-file` and `--events-file` require an existing private parent directory on POSIX. Stats in a typical 0755 project directory will stop recording. Use a fresh directory beneath a trusted path, for example `mkdir -m 700 .proxy-logs`, and pass `--stats-file .proxy-logs/stats.jsonl`. Keep logs local. The immediate parent and file must belong to the current user. The file must be regular, with one link. Neither may be a symlink. The writer uses mode 0600. Check stderr and confirm a new line after the first test call. Write failures leave serving enabled. Missing lines mean unavailable data. On other platforms, protect the directory with user-only ACLs.
+
+An event's `coverage` describes one delivery. A complete event requires a successful, unchanged result with a terminal marker and a row count equal to the reported total. It cannot prove unique rows or a consistent snapshot across calls. If policy would modify a tool response carrying an advertised output schema, the proxy reports a tool error. Request a smaller authorized projection.
+
 `${VAR}` in any config string is expanded from the environment when the proxy starts. A missing variable becomes an empty string and a warning is printed to stderr. Keep real secrets in the environment, never in the file.
 
 ## Kiro `mcp.json`
