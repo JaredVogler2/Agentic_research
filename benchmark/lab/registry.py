@@ -22,6 +22,13 @@ SPECS = {
         plan="%s/plans/00-bootstrap.md" % LAB_DOCS, next_command=_next("oracle"),
         tests=("tests/test_lab_bootstrap.py",),
     ),
+    "oracle": StageSpec(
+        stage="01-oracle", command="oracle",
+        measured=SHARED + ("benchmark/lab/oracle.py", "benchmark/lab/families.py", "benchmark/lab/candidates.py",
+                           "benchmark/evidence/view_audit.py"),
+        plan="%s/plans/01-oracle.md" % LAB_DOCS, requires=("00-bootstrap",), next_command=_next("synthesis"),
+        tests=("tests/test_lab_oracle.py",),
+    ),
 }
 
 
@@ -30,6 +37,9 @@ def implementation(command):
     if command == "bootstrap":
         from . import bootstrap
         return bootstrap.execute
+    if command == "oracle":
+        from . import oracle
+        return oracle.execute
     raise KeyError(command)
 
 

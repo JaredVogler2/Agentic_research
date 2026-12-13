@@ -22,6 +22,11 @@ def build_parser():
         bootstrap.add_argument("--%s" % name, help="operator-declared client %s, recorded as documented" % name)
     bootstrap.add_argument("--client-source", help="where the declared client values were observed")
 
+    for command, spec in registry.SPECS.items():
+        if command != "bootstrap":
+            sub = commands.add_parser(command, help="Stage %s" % spec.stage)
+            sub.add_argument("--run-root", required=True, help="private root .kiro-validation/lab/<run-id>")
+
     verify = commands.add_parser("verify", help="verify completed bundles against trusted records")
     verify.add_argument("--run-root", required=True)
     verify.add_argument("--stage", choices=STAGES, action="append", help="limit to one or more stages")
