@@ -8,6 +8,8 @@ Use a new run root. The following script stops on a preexisting run. It assumes 
 
 ~~~sh
 set -eu
+export RUN="$PWD/.kiro-validation/paper-replay"
+test ! -e "$RUN"
 mkdir -p .kiro-validation/sources/Agentic_research/proxy \
          .kiro-validation/sources/Agentic_research/tests/proxy \
          .kiro-validation/sources/ACP_test/reference
@@ -18,8 +20,6 @@ for f in demo_jobs.json expected_results.json; do
   git -C ../ACP_test show fb6b0ed409d06ec8012edd5ab7af22f72bafbb6d:reference/$f > ".kiro-validation/sources/ACP_test/reference/$f"
 done
 export FIXTURES="$PWD/.kiro-validation/sources/ACP_test/reference"
-export RUN="$PWD/.kiro-validation/paper-check"
-test ! -e "$RUN"
 mkdir -p "$RUN/00-preflight"
 git show 7a1f4778e7804050a1893cf8daca3ade0ea257a0:docs/research/when-can-a-coding-agent-stop-reading.md \
   | python3 -c 'import sys; t=sys.stdin.read().split("### Appendix A",1)[1]; print(t.split("~~~python",1)[1].split("~~~",1)[0].strip())' \
@@ -34,7 +34,6 @@ python3 -m benchmark.evidence canary --fixtures "$FIXTURES" --out "$RUN/05-canar
 python3 -m benchmark.evidence controller --fixtures "$FIXTURES" --out "$RUN/06-controller" --run-root "$RUN"
 python3 -m benchmark.evidence trial --fixtures "$FIXTURES" --out "$RUN/07-trial"
 python3 -m benchmark.evidence report --fixtures "$FIXTURES" --trial-dir "$RUN/07-trial" --out "$RUN/08-report" --run-root "$RUN"
-test ! -e "$RUN"
 python3 -m benchmark.evidence publish --report-dir "$RUN/08-report" --fixtures "$FIXTURES" --trial-dir "$RUN/07-trial" --run-root "$RUN" --out docs/research/validation-results --comparison-out docs/research/independent-review --paper-out docs/research/kiro-evidence-lab/paper
 PYTHONPATH=. python3 tests/test_evidence_integrity.py "$FIXTURES" "$RUN"
 python3 -m pytest -q -rs
