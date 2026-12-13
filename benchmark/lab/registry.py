@@ -37,6 +37,14 @@ SPECS = {
         plan="%s/plans/02-synthesis.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle"),
         next_command=_next("expansion"), tests=("tests/test_lab_synthesis.py",),
     ),
+    "expansion": StageSpec(
+        stage="03-expansion", command="expansion",
+        measured=SHARED + ("benchmark/lab/expansion.py", "benchmark/lab/mcp.py", "benchmark/lab/synthesis.py",
+                           "benchmark/lab/oracle.py", "benchmark/lab/families.py", "benchmark/evidence/view_audit.py",
+                           "proxy/kiro_mcp_proxy.py"),
+        plan="%s/plans/03-expansion.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle", "02-synthesis"),
+        next_command=_next("freshness"), tests=("tests/test_lab_expansion.py",),
+    ),
 }
 
 
@@ -51,6 +59,9 @@ def implementation(command):
     if command == "synthesis":
         from . import synthesis
         return synthesis.execute
+    if command == "expansion":
+        from . import expansion
+        return expansion.execute
     raise KeyError(command)
 
 
