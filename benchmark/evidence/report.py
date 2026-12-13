@@ -7,6 +7,7 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .integrity import execution_matches
 from .oracle import fixture_digest as canonical_fixture_digest, load_fixture
 from .preflight import ACP_REVISION, EXPECTED_BLOBS, git_blob_id
 from .trial import build_manifest as build_trial_manifest, expected_attempt_measurements, independent_grade
@@ -318,6 +319,9 @@ def validate_inputs(trial_dir, fixtures=None):
     if missing:
         return None, ["missing trial artifact: %s" % name for name in missing]
     errors = []
+    trusted_trial = execution_matches("07-trial", trial_dir)
+    if not trusted_trial:
+        errors.append("trial artifacts differ from the local execution record or record is missing")
     try:
         manifest = json.loads((trial_dir / "manifest.json").read_text())
         attempts = read_jsonl(trial_dir / "attempts.jsonl")
@@ -438,7 +442,12 @@ def validate_inputs(trial_dir, fixtures=None):
         try:
             fixture_bytes = (fixture_root / "demo_jobs.json").read_bytes() + (fixture_root / "expected_results.json").read_bytes()
             fixture_digest = hashlib.sha256(fixture_bytes).hexdigest()
-            expected_manifest = build_trial_manifest(fixture_digest, int(manifest.get("seed")), manifest.get("live"))
+            live = manifest.get("live") or {}
+            if live.get("status") != "NOT RUN" or type(live.get("requested")) is not bool:
+                errors.append("offline trial cannot claim a live invocation")
+            expected_manifest = build_trial_manifest(
+                fixture_digest, int(manifest.get("seed")), live if live.get("requested") else None
+            )
             if manifest != expected_manifest:
                 errors.append("manifest differs from deterministic plan reconstructed from code and fixtures")
             base_fixture = load_fixture(fixture_root)
@@ -493,7 +502,7 @@ def validate_inputs(trial_dir, fixtures=None):
             errors.append("attempt grade_status differs from grade ledger: %s" % row.get("attempt_id"))
         if grade and grade.get("artifact_digest") != row.get("outcome", {}).get("artifact_digest"):
             errors.append("grade artifact digest mismatch: %s" % row.get("attempt_id"))
-        if grade and base_fixture is not None:
+        if grade and base_fixture is not None and trusted_trial:
             expected_grade = independent_grade(frozen, row.get("outcome"), base_fixture)
             expected_grade["attempt_id"] = row.get("attempt_id")
             if grade != expected_grade:

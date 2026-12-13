@@ -12,6 +12,7 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .integrity import record_execution
 from .oracle import LocalCandidate, SQLiteOracle, OracleInputError, load_fixture
 from .views import ViewService, normalize_report
 
@@ -570,4 +571,6 @@ def run_trial(fixtures, out, seed=DEFAULT_SEED, live=False, plan=None, budget_cr
         summary["status"] = "FAIL"
         summary["errors"].append("assignment cardinality or duplicate success violation")
     (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if summary["status"] == "PASS":
+        record_execution("07-trial", out)
     return summary
