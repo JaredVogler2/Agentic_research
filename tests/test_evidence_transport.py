@@ -55,13 +55,16 @@ import json
 import sys
 
 tools, responses = json.load(open(sys.argv[1]))
+ready = False
 for line in sys.stdin:
     message = json.loads(line)
     if 'id' not in message:
+        ready = message['method'] == 'notifications/initialized'
         continue
     if message['method'] == 'initialize':
         result = {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {}}}
     elif message['method'] == 'tools/list':
+        assert ready
         result = {'tools': tools}
     else:
         result = responses.pop(0)

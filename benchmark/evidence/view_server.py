@@ -21,9 +21,11 @@ def serve(fixtures, trace):
             message = json.loads(line)
             request_id = message.get("id")
             method = message.get("method")
+            if "id" not in message:
+                continue
             if method == "initialize":
                 result = {
-                    "protocolVersion": message.get("params", {}).get("protocolVersion", "2025-06-18"),
+                    "protocolVersion": "2025-06-18",
                     "capabilities": {"tools": {}},
                     "serverInfo": {"name": "evidence-view", "version": "1.0.0"},
                 }

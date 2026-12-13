@@ -345,6 +345,10 @@ class JsonRpcSession:
         )
         self.next_id = 1
 
+    def notify(self, method):
+        self.process.stdin.write(json.dumps({"jsonrpc": "2.0", "method": method}) + "\n")
+        self.process.stdin.flush()
+
     def request(self, method, params=None):
         request_id = self.next_id
         self.next_id += 1
@@ -374,11 +378,15 @@ class JsonRpcSession:
 
 
 def initialize_session(session):
-    return session.request("initialize", {
+    response = session.request("initialize", {
         "protocolVersion": "2025-06-18",
         "capabilities": {},
         "clientInfo": {"name": "evidence-stage-03", "version": "1"},
     })
+    if response.get("protocolVersion") != "2025-06-18":
+        raise ValueError("unsupported MCP version for evidence fixture")
+    session.notify("notifications/initialized")
+    return response
 
 
 def normalize_report(value):
