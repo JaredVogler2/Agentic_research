@@ -100,6 +100,12 @@ SPECS = {
         plan="%s/plans/11-context.md" % LAB_DOCS, requires=("07-compaction", "08-routing", "10-specs"),
         next_command=_next("handoff"), tests=("tests/test_lab_context.py",),
     ),
+    "handoff": StageSpec(
+        stage="12-handoff", command="handoff",
+        measured=SHARED + ("benchmark/lab/handoff.py", "benchmark/lab/specs.py", "benchmark/lab/spec_fixture"),
+        plan="%s/plans/12-handoff.md" % LAB_DOCS, requires=("09-delegation", "10-specs", "11-context"),
+        next_command=_next("pilot"), tests=("tests/test_lab_handoff.py",),
+    ),
 }
 
 
@@ -141,6 +147,9 @@ def implementation(command):
     if command == "context":
         from . import context
         return context.execute
+    if command == "handoff":
+        from . import handoff
+        return handoff.execute
     raise KeyError(command)
 
 
