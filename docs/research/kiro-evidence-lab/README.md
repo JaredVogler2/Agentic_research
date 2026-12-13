@@ -10,6 +10,8 @@ The PDF reports deterministic experiments on synthetic inventories, Python impor
 
 The code already in this branch is in `benchmark/evidence/` and `tests/review/`. [PROTOCOL.md](PROTOCOL.md) and [SHIFT.md](SHIFT.md) govern the paper. The numbered files below are **instructions for the next implementation**. They extend those results to reusable tools, tests, adapters and a future pilot. The `benchmark.lab` commands and `--lab-run-root` option are interfaces for Kiro to build. The existing `benchmark.evidence publish --paper-out` works today. Keep the two studies separate.
 
+**Status, 2026-12-13.** All fifteen stages are implemented in [`benchmark/lab/`](../../../benchmark/lab/README.md) and ran offline as run `lab-002`. The sanitized results are in [results/lab-002/](results/lab-002/report.md). `--lab-run-root` now exists. Live Kiro work remains NOT RUN.
+
 ## Build order
 
 | Stage | Deliverable and acceptance question |
@@ -50,4 +52,4 @@ umask 077
 
 ## What to send back for analysis
 
-After Stage 14 use the [analysis return prompt](RETURN.md) and only the sanitized files from `results/<run_id>/`. If the integrity gate blocks publication, share a short redacted diagnostic and the first failing check instead. No logs from private runs.
+After Stage 14 use the [analysis return prompt](RETURN.md) and only the sanitized files from `results/<run_id>/`. If the integrity gate blocks publication, share a short redacted diagnostic and the first failing check instead. No logs from private runs. The filled prompt for run `lab-002` is [RETURN-lab-002.md](RETURN-lab-002.md). The template stays unchanged.
