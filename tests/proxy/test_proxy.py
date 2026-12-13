@@ -1,6 +1,7 @@
 """Drive proxy/kiro_mcp_proxy.py over stdio JSON-RPC against fake upstream servers."""
 import json
 import os
+import runpy
 import stat
 import subprocess
 import sys
@@ -419,3 +420,51 @@ def test_non_ascii_stdin_survives_with_legacy_console_encoding(tmp_path):
     assert b"\r\n" not in out
     last = json.loads(out.decode("utf-8").splitlines()[-1])
     assert json.loads(last["result"]["content"][0]["text"]) == {"q": word}
+
+
+def test_event_telemetry_separates_request_clamp_and_response_bound(start, tmp_path):
+    events = tmp_path / "events.jsonl"
+    s = start(policy={"max_chars": 1000}, extra_args=("--events-file", str(events)))
+    s.call("fake__list_items")
+    s.call("fake__list_items", {"per_page": 5})
+    s.call("fake__big_text")
+    s.close()
+    records = [json.loads(line) for line in events.read_text().splitlines()]
+    if os.name == "posix":
+        assert events.stat().st_mode & 0o777 == 0o600
+    completed = [record for record in records if record["event"] == "completed"]
+    assert len(completed) == 3
+    assert completed[0]["page_size_state"] == "omitted_injected"
+    assert completed[0]["effective_page_size"] == 20
+    assert completed[0]["fetched_rows"] == 20
+    assert completed[0]["source_reported_total"] == 1000
+    assert completed[0]["coverage"] == "partial"
+    assert completed[0]["raw_chars"] == completed[0]["returned_chars"] == 829
+    assert completed[1]["page_size_state"] == "preserved"
+    assert completed[1]["effective_page_size"] == 5
+    assert completed[2]["truncated"] is True
+    assert {record["call_id"] for record in records if record["event"] == "issued"} == {record["call_id"] for record in completed}
+
+
+def test_total_without_terminal_marker_is_not_complete(tmp_path):
+    module = runpy.run_path(str(PROXY))
+    cfg = {"upstreams": {}, "policy": dict(module["DEFAULT_POLICY"])}
+    proxy = module["Proxy"](cfg)
+    result = {"content": [{"type": "text", "text": json.dumps({"items": [{"id": 1}], "total": 1})}]}
+    observed = proxy.response_observation(result, cfg["policy"])
+    assert observed["source_reported_total"] == 1
+    assert observed["fetched_rows"] == 1
+    assert observed["terminal_evidence"] is False
+    assert observed["continuation_present"] is None
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX symlink and ownership semantics")
+def test_private_telemetry_rejects_symlink_redirection(tmp_path):
+    module = runpy.run_path(str(PROXY))
+    target = tmp_path / "target.jsonl"
+    target.write_text("original\n")
+    link = tmp_path / "events.jsonl"
+    link.symlink_to(target)
+    with pytest.raises(OSError, match="non-symlink"):
+        module["append_private_jsonl"](str(link), "forged")
+    assert target.read_text() == "original\n"

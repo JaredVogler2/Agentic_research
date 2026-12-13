@@ -1,0 +1,60 @@
+{
+  "accounting": {
+    "credits_per_accepted_assignment": null,
+    "kiro_credit_coverage": 0.0,
+    "missing_cost_sensitivity": "INCONCLUSIVE"
+  },
+  "artifact_digests": {
+    "assignments.json": "fb08e0ab10da4320ef98d8fb9933961af18f11b6fd569942154605441df057d2",
+    "attempts.jsonl": "9f6951b7d37b74921abccaef539f9e2e74d226c7478c61931754a9f39b85f2df",
+    "grades.jsonl": "4696d6f615a918fa6f5ca0ce717dafd1847d48a873716518bd41107a74ff8b25",
+    "manifest.json": "7f943bfb6aff2f462773626be6ef413d800721d03eb1b45996e9d6d98ade84bd",
+    "summary.json": "fbe095cf3a800b1fe5def2f94dd8c9ff0ead05ccf3a2468957c084737583972d"
+  },
+  "decision": {
+    "basis": "retain the simpler domain summary and exact view as trial arms; do not claim Kiro savings without confirmatory live evidence",
+    "decision": "ANOTHER EXPERIMENT"
+  },
+  "live": {
+    "reason": "live not requested; approved kiro-cli unavailable and positive finite budget/mode not supplied",
+    "requested": false,
+    "status": "NOT RUN"
+  },
+  "mode": "offline-scripted-public-validation",
+  "primary_offline_comparison": {
+    "acceptance_difference_percentage_points": 14.285714285714285,
+    "baseline_accepted": 6,
+    "confidence_level": null,
+    "credit_cost_ratio": null,
+    "credit_cost_ratio_reason": "no assignment has measured Kiro credits",
+    "independent_clusters": 1,
+    "matched_tasks": 7,
+    "method": "descriptive paired public-fixture comparison",
+    "paired_baseline_only": 0,
+    "paired_treatment_only": 1,
+    "resampling_seed": null,
+    "status": "offline-public-diagnostic",
+    "treatment_accepted": 7,
+    "uncertainty_interval": null,
+    "uncertainty_reason": "one synthetic fixture/repository cannot estimate between-repository uncertainty"
+  },
+  "schema_version": 1,
+  "stages": {
+    "01-replay": "PASS",
+    "02-verify": "PASS",
+    "03-views": "PASS",
+    "04-metering": "PASS",
+    "05-canary": "PASS",
+    "06-controller": "PASS",
+    "07-trial": "PASS",
+    "08-report": "PASS"
+  },
+  "status": "PASS",
+  "strongest_conclusion": "Local deterministic evidence validates information-loss, verification, MCP transport and metering behavior on the pinned synthetic fixture; Kiro credit savings and production quality remain unmeasured.",
+  "trial": {
+    "accepted_including_timeout_passable": 35,
+    "assignments": 52,
+    "independently_rejected_verified_commitments": 10,
+    "verified_complete_commitments": 45
+  }
+}
