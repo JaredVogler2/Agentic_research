@@ -29,6 +29,14 @@ SPECS = {
         plan="%s/plans/01-oracle.md" % LAB_DOCS, requires=("00-bootstrap",), next_command=_next("synthesis"),
         tests=("tests/test_lab_oracle.py",),
     ),
+    "synthesis": StageSpec(
+        stage="02-synthesis", command="synthesis",
+        measured=SHARED + ("benchmark/lab/synthesis.py", "benchmark/lab/mcp.py", "benchmark/lab/oracle.py",
+                           "benchmark/lab/families.py", "benchmark/lab/candidates.py", "benchmark/evidence/view_audit.py",
+                           "proxy/kiro_mcp_proxy.py", "%s/paper/paper.json" % LAB_DOCS),
+        plan="%s/plans/02-synthesis.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle"),
+        next_command=_next("expansion"), tests=("tests/test_lab_synthesis.py",),
+    ),
 }
 
 
@@ -40,6 +48,9 @@ def implementation(command):
     if command == "oracle":
         from . import oracle
         return oracle.execute
+    if command == "synthesis":
+        from . import synthesis
+        return synthesis.execute
     raise KeyError(command)
 
 
