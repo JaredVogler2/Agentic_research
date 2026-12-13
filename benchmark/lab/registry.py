@@ -119,6 +119,15 @@ SPECS = {
                   "07-compaction", "08-routing", "09-delegation", "10-specs", "11-context", "12-handoff"),
         next_command=_next("analysis"), tests=("tests/test_lab_pilot.py",),
     ),
+    "analysis": StageSpec(
+        stage="14-analysis", command="analysis",
+        measured=SHARED + ("benchmark/lab/analysis.py", "benchmark/lab/publish.py", "benchmark/lab/pilot.py",
+                           "benchmark/lab/pilot_server.py", "benchmark/lab/pilot_agent.py", "benchmark/lab/claims.py",
+                           "benchmark/lab/acp.py", "benchmark/lab/handoff.py", "benchmark/lab/specs.py",
+                           "benchmark/lab/freshness.py", "benchmark/lab/oracle.py", "benchmark/lab/families.py",
+                           "benchmark/lab/registry.py", "benchmark/evidence/__main__.py"),
+        requires=(), next_command=None, tests=("tests/test_lab_analysis.py", "tests/test_evidence_paper.py"),
+    ),
 }
 
 
@@ -166,6 +175,9 @@ def implementation(command):
     if command == "pilot":
         from . import pilot
         return pilot.execute
+    if command == "analysis":
+        from . import analysis
+        return analysis.execute
     raise KeyError(command)
 
 

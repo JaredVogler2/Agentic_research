@@ -90,19 +90,37 @@ def build_parser():
     report.add_argument("--out", required=True, help="stage report output directory")
     report.add_argument("--run-root", default=".kiro-validation/dev", help="root containing earlier stage evidence")
 
-    publish = subparsers.add_parser("publish", help="publish a deterministic sanitized Stage 08 snapshot")
-    publish.add_argument("--report-dir", required=True, help="passing Stage 08 report directory")
-    publish.add_argument("--fixtures", required=True, help="frozen fixture directory used by Stage 08")
-    publish.add_argument("--trial-dir", required=True, help="frozen Stage 07 trial directory")
-    publish.add_argument("--run-root", required=True, help="root containing Stages 01 through 06")
+    publish = subparsers.add_parser("publish", help="publish a deterministic sanitized Stage 08 snapshot or a lab run")
+    publish.add_argument("--report-dir", help="passing Stage 08 report directory (historical, required there)")
+    publish.add_argument("--fixtures", help="frozen fixture directory used by Stage 08 (historical, required there)")
+    publish.add_argument("--trial-dir", help="frozen Stage 07 trial directory (historical, required there)")
+    publish.add_argument("--run-root", help="root containing Stages 01 through 06 (historical, required there)")
     publish.add_argument("--paper-out", help="also recompute and publish the synthetic paper experiments")
     publish.add_argument("--comparison-out", help="also evaluate and publish the self-authored offline comparisons")
-    publish.add_argument("--out", default="docs/research/validation-results", help="tracked review-package directory")
+    publish.add_argument("--lab-run-root", help="publish a reconciled Stage 14 lab run; needs an explicit --out")
+    publish.add_argument("--out", help="tracked review-package directory (historical default "
+                                       "docs/research/validation-results)")
     return parser
 
 
+HISTORICAL_PUBLISH = ("report_dir", "fixtures", "trial_dir", "run_root")
+
+
 def main(argv=None):
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "publish" and args.lab_run_root:
+        if any(getattr(args, k) for k in HISTORICAL_PUBLISH + ("paper_out", "comparison_out")):
+            parser.error("--lab-run-root cannot be combined with historical publication arguments")
+        if not args.out:
+            parser.error("--lab-run-root needs an explicit --out")
+        from benchmark.lab.release import publish_lab
+        return publish_lab(args.lab_run_root, args.out)
+    if args.command == "publish":
+        missing = ["--%s" % k.replace("_", "-") for k in HISTORICAL_PUBLISH if not getattr(args, k)]
+        if missing:
+            parser.error("the following arguments are required: %s" % ", ".join(missing))
+        args.out = args.out or "docs/research/validation-results"
     if args.command == "preflight":
         manifest, path = run_preflight(
             fixtures=args.fixtures,
