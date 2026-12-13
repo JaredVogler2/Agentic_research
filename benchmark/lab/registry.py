@@ -45,6 +45,14 @@ SPECS = {
         plan="%s/plans/03-expansion.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle", "02-synthesis"),
         next_command=_next("freshness"), tests=("tests/test_lab_expansion.py",),
     ),
+    "freshness": StageSpec(
+        stage="04-freshness", command="freshness",
+        measured=SHARED + ("benchmark/lab/freshness.py", "benchmark/lab/oracle.py", "benchmark/lab/families.py",
+                           "benchmark/evidence/membership.py", "benchmark/evidence/adaptive.py",
+                           "benchmark/evidence/view_audit.py", "%s/plans/04-freshness-addendum.md" % LAB_DOCS),
+        plan="%s/plans/04-freshness.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle", "03-expansion"),
+        next_command=_next("acp"), tests=("tests/test_lab_freshness.py",),
+    ),
 }
 
 
@@ -62,6 +70,9 @@ def implementation(command):
     if command == "expansion":
         from . import expansion
         return expansion.execute
+    if command == "freshness":
+        from . import freshness
+        return freshness.execute
     raise KeyError(command)
 
 
