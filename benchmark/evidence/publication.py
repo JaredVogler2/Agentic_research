@@ -56,20 +56,21 @@ def publish_validation(report_dir, out, fixtures, trial_dir, run_root):
     return report_path, summary_path
 
 
-def publish_comparisons(out):
+def publish_comparisons(out, *, paper=False):
     """Run the opt-in public evaluator in a separate process. Never ingest a supplied score."""
     import os
     import subprocess
     import sys
 
     root = Path(__file__).resolve().parents[2]
+    driver, filename = ("paper.py", "paper.json") if paper else ("evaluate.py", "comparison.json")
     completed = subprocess.run(
-        [sys.executable, "tests/review/evaluate.py"], cwd=root,
+        [sys.executable, str(root / "tests/review" / driver)], cwd=root,
         env={**os.environ, "PYTHONPATH": str(root)}, capture_output=True,
         text=True, check=True, timeout=60,
     )
     data = json.loads(completed.stdout)
-    target = Path(out) / "comparison.json"
+    target = Path(out) / filename
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(data, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return target

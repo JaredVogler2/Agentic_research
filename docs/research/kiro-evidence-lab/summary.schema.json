@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kiro evidence lab stage summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "stage",
+    "run_id",
+    "revision",
+    "evidence_type",
+    "status",
+    "inputs",
+    "metrics",
+    "attempts",
+    "failures",
+    "live_status",
+    "limitations",
+    "next_command"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "stage": {
+      "enum": [
+        "00-bootstrap",
+        "01-oracle",
+        "02-synthesis",
+        "03-expansion",
+        "04-freshness",
+        "05-acp",
+        "06-claims",
+        "07-compaction",
+        "08-routing",
+        "09-delegation",
+        "10-specs",
+        "11-context",
+        "12-handoff",
+        "13-pilot",
+        "14-analysis"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "evidence_type": {
+      "enum": [
+        "deterministic offline",
+        "scripted",
+        "simulated",
+        "direct MCP",
+        "proxied MCP",
+        "live Kiro",
+        "human-graded",
+        "documented",
+        "estimated",
+        "unverified"
+      ]
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "NEGATIVE",
+        "INCONCLUSIVE",
+        "NOT RUN",
+        "FAIL"
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?!.*\\.\\.)(?!/)[A-Za-z0-9_./-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failures": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "live_status": {
+      "enum": [
+        "NOT RUN",
+        "COMPLETE",
+        "PARTIAL",
+        "FAILED",
+        "UNCERTAIN"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "next_command": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

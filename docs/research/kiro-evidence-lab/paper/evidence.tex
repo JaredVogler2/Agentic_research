@@ -1,0 +1,265 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.95in,headheight=15pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.92]{helvet}
+\usepackage{amsmath,booktabs,microtype,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152C43}
+\definecolor{sea}{HTML}{00726B}
+\definecolor{rust}{HTML}{AC4228}
+\definecolor{pale}{HTML}{E9F5F2}
+\definecolor{ash}{HTML}{526575}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={When does a coding agent know enough?},pdfauthor={Agentic research project}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\footnotesize\bfseries\color{ink}AGENTIC RESEARCH \quad\color{sea} / \quad EVIDENCE LAB}
+\rhead{\sffamily\footnotesize\color{ash}TECHNICAL REPORT \quad 13 DEC 2026}
+\lfoot{\sffamily\footnotesize\color{ash}MODEL CONTEXT PROTOCOL \quad / \quad CODING AGENTS}
+\rfoot{\sffamily\small\color{sea}\bfseries\thepage}
+\setlength\parindent{0pt}\setlength\parskip{6pt}
+\setlength{\tabcolsep}{5pt}\renewcommand\arraystretch{1.14}
+\newcommand{\topic}[2]{\clearpage\pdfbookmark[1]{#2}{s#1}%
+{\sffamily\bfseries\color{sea}\small #1\quad / \quad RESEARCH FINDINGS\par}
+{\sffamily\bfseries\color{ink}\LARGE #2\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{sea}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par{\small\color{ash}#1\par}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{9pt}%
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\par\endgroup}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\repo}[2]{\href{https://github.com/JaredVogler2/Agentic_research/tree/#1}{#2}}
+\newcommand{\good}[1]{\textbf{\color{sea}#1}}
+\newcommand{\bad}[1]{\textbf{\color{rust}#1}}
+\newcommand{\refrow}[3]{\par\noindent\hangindent=2em\makebox[2em][l]{\textcolor{sea}{[#1]}}#2\ \href{#3}{Source}\par}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Abstract}{abstract}
+{\sffamily\bfseries\fontsize{29}{33}\selectfont When does a coding agent\\know enough?\par}
+{\sffamily\large\color{sea}Finite tests for tool results, selective reads and cache reuse\par}
+{\small Independent engineering study \quad / \quad \repo{98e5d12}{Agentic\_research} \quad / \quad \href{https://github.com/JaredVogler2/ACP_test/tree/fb6b0ed409d06ec8012edd5ab7af22f72bafbb6d}{ACP\_test}\par}
+\sub{Abstract}
+A tool can succeed and still hide the fact a coding agent needs. We group source states by the result visible to a reader and measure two quantities. How often can the best reader be right? How often is the answer uniquely determined? Across 64 small Python import graphs, direct importers alone allow at most 49 correct dependency answers under a uniform distribution. Only 32 graphs have unambiguous answers. Both results survive direct and proxied delivery.
+
+We use the same test to select fields in a warehouse summary. A one-call representation retains all 81 answers with 17.5\% fewer response bytes. Selective reads save another 188 bytes but add 46 calls. When shelf locations change, all 72 early stops in the shifted set are wrong. A separate size check reduces row inspections by 2.9\% against revision refresh on 54 designed transitions. All tasks are synthetic. No live agent, provider billing or developer time enters these estimates.
+
+\sub{A dependency question with two correct answers}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,mod/.style={rounded corners=2pt,draw=sea,fill=pale,
+minimum width=1.02cm,minimum height=.63cm,font=\ttfamily\small},
+edge/.style={-{Stealth[length=2mm]},thick,draw=ink}]
+\foreach \x/\label in {0/A,7.65/B}{
+\begin{scope}[xshift=\x cm]
+\node[anchor=west,font=\sffamily\bfseries\small] at (0,.85){GRAPH \label};
+\node[mod] (first\label) at (.65,0) {m0};
+\node[mod] (next\label) at (2.9,0) {m1};
+\node[mod] (last\label) at (5.15,0) {m2};
+\draw[edge] (next\label) -- (first\label);
+\node[anchor=west,font=\small] at (0,-.79){Direct importer \quad \texttt{m1}};
+\end{scope}}
+\draw[edge,draw=rust] (lastB) -- (nextB);
+\node[anchor=west,font=\small\bfseries,text=sea] at (0,-1.36){Affected \quad m1};
+\node[anchor=west,font=\small\bfseries,text=rust] at (7.65,-1.36){Affected \quad m1, m2};
+\end{tikzpicture}
+\end{center}
+\note{\textbf{Figure 1.} An arrow means \emph{imports}. Isolated m3 is omitted. Adding one edge changes the transitive impact of editing m0 while preserving the direct-importer response. These are generated graph masks 1 and 9.}
+\boxnote{\textbf{Decision.} Start with a tested domain summary. Add a conditional read only when the system can establish which claims remain unresolved and which source assumptions still hold.}
+\vfill
+{\sffamily\bfseries\small\color{sea}READER GUIDE\par}
+{\small Theory and field selection \hfill 2--3\\
+Changed assumptions and Python dependency tests \hfill 4--5\\
+Cache policy, deployment limits and replication \hfill 6--8\par}
+\topic{01}{What can the observation establish?}
+Let $s$ range over a finite set $S$ of authorized source states. Fix a question, a snapshot policy and a complete answer contract $A(s)$. A view $V(s)$ includes the semantic evidence available to the reader. If two states have the same view but require different answers, no deterministic function of that view can be correct on both. View determinacy is a classical database question [1]. Our test enumerates a declared family. It makes no decision about every possible database.
+
+\sub{Two limits for different decisions}
+For a uniform draw from $S$, write $n_{va}$ for the number of states giving view $v$ and answer $a$. The best possible accuracy of a reader required to answer, and the fraction of states on which an error-free reader can answer without expanding, are
+\[
+ B=\frac{\sum_v\max_a n_{va}}{|S|},
+ \qquad
+ C=\frac{\sum_{v:\,|\{a:n_{va}>0\}|=1}\sum_a n_{va}}{|S|}.
+\]
+\textbf{Derivation.} In each class, choosing its most frequent answer earns the largest possible number of hits. Randomizing gives a weighted average of those counts and cannot do better. An error-free reader must withhold on every mixed class. A lookup table on pure classes attains $C$. Under a different prior the counts become probability masses. A reader with other evidence has a different view.
+
+\sub{The four-shelf domain}
+Each shelf has zero, one or two ready units. Zero denotes exclusion. Even IDs start east, odd IDs west. Return sorted contributing IDs and the sum for each occupied zone. All 81 assignments are equally weighted. SQLite computes the reference independently of the Python accumulator. We evaluated 11 projections and checked the counts with direct pair comparisons.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Observation & Classes & Mixed & Best hits / 81 & Certain / 81\\\midrule
+First two rows & 9 & 9 & 9 & 0\\
+Any available & 2 & 1 & 5 & 1\\
+Contributor IDs & 16 & 15 & 25 & 1\\
+Grand total & 9 & 7 & 16 & 2\\
+Totals by zone & 25 & 16 & 36 & 16\\
+Count and total & 15 & 12 & 23 & 3\\
+IDs and total & 48 & 15 & 63 & 35\\
+Summary unless over cap & 32 & 1 & 37 & 33\\
+Plain summary, with or without count & 64 & 0 & 81 & 81\\
+Raw rows & 81 & 0 & 81 & 81\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{\textbf{Table 1.} Two equivalent summaries share one row. For IDs alone each zone has four possible ID sets. Their modal multiplicities are 1, 1, 1 and 2. Independent zones give $(1+1+1+2)^2=25$ hits, confirming the prediction. Only the empty ID set determines both sums.}
+
+\topic{02}{Choosing a smaller one-call result}
+Our earlier anchor test flagged one of eight deliberately lossy views. Comparing all equal-view classes found all eight and matched the exhaustive reference on 76 mixed classes. Three lossless controls stayed clean. The anchor was the empty warehouse. A change from one unit to two on a ready shelf preserves its ID list, but neither state has the empty list. The anchor never sees that collision.
+
+\sub{Implementation and decision rule}
+The standard-library module \code{benchmark/evidence/synthesis.py} considers every subset of six precomputed fields. Those fields are IDs, count, total, east, west and grouped totals. The empty subset is a control. A candidate passes only if every observed class has one answer. We minimize the sum of compact UTF-8 JSON response bytes over the 81 states, breaking ties by lexicographic field tuple. Keys are sorted and lists preserve order. Scalar east and west default to zero. The grouped object omits empty zones.
+
+\boxnote{\textbf{Result.} Of 64 subsets, 24 preserved the complete answer. The minimum contained east, IDs and west. A decoder removes zero zones, valid here because every included quantity is positive. It reconstructed all 81 SQL answers.}
+
+\sub{A smaller reply can take more requests}
+The selective arm first returns IDs and the total $T$. If there are $e$ eastern and $w$ western IDs, feasible eastern sums satisfy
+\[
+ \max(e,T-2w)\ \leq\ E\ \leq\ \min(2e,T-w).
+\]
+The reader stops if the endpoints coincide. Otherwise it requests the eastern sum and derives the western sum as $T-E$. This achieves exactly 35 early stops, the certainty limit in Table 1. All remaining 46 states require a second observation under this starting view.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Policy & Correct & Calls & Body bytes & Bytes/task\\\midrule
+Plain grouped summary & 81/81 & 81 & 3,701 & 45.69\\
+Compiled fields & 81/81 & 81 & \good{3,052} & 37.68\\
+Conditional expansion & 81/81 & \bad{127} & 2,864 & 35.36\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{\textbf{Table 2.} Deterministic offline responses. Each policy completed 81 assignments with no exceptions. The counts exclude request bodies, envelopes, handles, metadata and retries.}
+
+\textbf{Interpretation.} Compiling saved 649 bytes relative to the plain summary. Expansion saved 188 more bytes, or just $188/46=4.09$ bytes per extra call. Even five additional bytes of overhead per follow-up would reverse this ordering under the same additive byte model. Expansion fails the equal-call criterion. These serialization choices establish neither a universal compression rate nor a change in tokens, latency or credits.
+
+\topic{03}{What breaks when an assumption expires?}
+The initial domain assigns zones by shelf ID. The expansion rule uses that fact even though its inputs omit the zone assignment. What if this fact expires while the tool continues to return the correct total and contributors?
+
+\sub{Moving one occupied shelf}
+For each of four shelves, choose one of its two positive quantities and any of three states for each of the other shelves. Flip just that shelf's zone. This yields $4\cdot2\cdot3^3=216$ changed states. The original protocol tests the selected fields against these moves. Across the combined 297 states they produce 152 distinct outputs and no mixed class. The anticipated failure of the selected representation did not occur.
+
+After observing that result, we registered an additional exploratory test and ran the unchanged selective decoder on the moves. The two one-call arms remained correct in every case. The conditional reader answered 144 of 216 correctly in 360 calls. There were no runtime failures.
+
+\begin{center}
+\begin{tikzpicture}[x=.055cm,y=1cm]
+\foreach \y/\lab in {2/Plain summary,1/Compiled fields,0/Selective reads}{
+\node[anchor=east,font=\sffamily\small] at (-4,\y) {\lab};
+\fill[sea] (0,\y-.25) rectangle (216,\y+.25);}
+\fill[rust] (144,-.25) rectangle (216,.25);
+\foreach \y in {1,2}{\node[white,font=\sffamily\bfseries\small] at (108,\y) {216 correct};}
+\node[white,font=\sffamily\bfseries\small] at (72,0) {144 correct after expansion};
+\node[white,font=\sffamily\bfseries\small] at (180,0) {72 wrong};
+\end{tikzpicture}
+\end{center}
+\note{\textbf{Figure 2.} Exact answers on one-shelf moves. Every early stop failed. The 144 expanded responses still carried the current eastern sum. The split depends on the original input, so these are descriptive strata.}
+
+\sub{Why all 72 early stops failed}
+Consider one unit on shelf 0. Its ID and total stay unchanged when the shelf moves west. The reader still assigns it east. More generally the old single-sum interval reconstructs the pre-move allocation. Moving a positive quantity changes both zone sums. Every case in which the reader trusted that interval must therefore fail. A fresh eastern sum corrects both groups by subtraction.
+
+\boxnote{\textbf{Engineering consequence.} A receipt for the latest total cannot certify a location rule. Bind the rule version, allowed quantity range, grouping policy and snapshot to the decision. If any required premise is unavailable, obtain the full authorized summary.}
+
+This distinction also matters for coding tools. An index might accurately list imports but rely on an out-of-date module resolution rule. Testing changed source states without changing their interpretation would miss that failure.
+\topic{04}{A coding task over real MCP transports}
+We generated all $2^6=64$ acyclic import graphs in which each of four ordered Python modules can import any earlier module. The question asks for every other module depending directly or indirectly on \code{m0}. This is static reachability. Runtime impact, dynamic imports and Python packaging semantics fall outside the contract.
+
+\sub{Independent construction and evaluation}
+The fixture emits literal Python import statements. The tool parses their abstract syntax trees, builds reverse adjacency lists and traverses from the target. The evaluator independently enumerates all increasing reverse paths from the source graph bits. The two algorithms agree on 64/64 targets. Mask values select fixtures inside the test harness. They are excluded from the semantic view, since a reader knowing the mask and generator could reconstruct the graph without the tool.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Observation & Distinct & Mixed & Best hits / 64 & Certain / 64\\\midrule
+Edge count & 7 & 5 & 28 & 2\\
+Direct importers & 8 & 4 & 49 & 32\\
+All imports & 64 & 0 & 64 & 64\\
+Exact dependents & 8 & 0 & 64 & 64\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{\textbf{Table 3.} The exact summary and direct-importer list have the same number of distinct results. Only one preserves reachability. Output cardinality alone cannot select a safe representation.}
+
+\sub{Wire controls}
+Two local stdio sessions used MCP revision 2025-06-18 [4]. The direct client contacted the fixture. The other used the repository proxy. After initialization and schema discovery, each route received four views of 64 graphs in three conditions. Valid calls returned matching structured JSON and text. A second condition marked the result as an error. A third flipped the edge from m1 to m0 in the text representation alone, making the two representations disagree.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Route & Valid delivered & Tool error detected & Conflict detected\\\midrule
+Direct MCP & 256/256 & 256/256 & 256/256\\
+Proxied MCP & 256/256 & 256/256 & 256/256\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{\textbf{Table 4.} The receiving harness classified all 1,536 tool calls as expected. It requires canonical text equality for this fixture. This is stricter than general JSON equivalence.}
+
+Both delivery paths reproduced Table 3. The negative controls establish that the receiving harness recognizes these faults. They cannot show that the proxy independently blocks bad results, that arbitrary MCP servers obey a contract, or that a model uses the evidence correctly.
+
+\topic{05}{When does checking old evidence pay?}
+A cached answer can become stale when a previously unseen row enters its predicate. Rechecking old IDs missed six such changes in the original 48 transitions. Inspecting trusted before and after images caught them, but sometimes cost more than refreshing the whole answer. We therefore tested a fixed size rule on a new workload.
+
+\sub{Policy and accounting}
+First require the same principal, permissions, data source, query and contract version. Reuse an identical authorized revision. For different revisions compare the trusted number of change images with the scan size. If either estimate is missing or the feed is at least as large as the scan, refresh. Otherwise require a complete, continuous transition. Compare each row's contribution before and after, stopping at the first difference and charging a full refresh. An invalid transition forces refresh.
+
+We count each non-null row image examined plus every row in any fallback scan. Initial cache fill, metadata, materializing the feed, storage and SQL grading are excluded. This is a logical work measure for row-local, order-independent contributions. It cannot price a real indexed query.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Policy & Old images & New images & New correct & Above scan\\\midrule
+Full scan & 2,688 & 9,072 & 54/54 & 0\\
+Refresh on revision change & 2,520 & 8,568 & 54/54 & 0\\
+Check membership & 2,739 & 8,862 & 54/54 & 27\\
+Check only smaller feeds & 2,235 & \good{8,322} & 54/54 & 6\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{\textbf{Table 5.} Old results are exploratory. All four arms answered 48/48 old transitions correctly. The new workload has 18 scenarios at each of 24, 96 and 384 rows. Each arm completed all 54 transitions without exceptions or stale reuse.}
+
+\sub{Where the 246-image saving came from}
+The new workload combines edits to one eighth, half or three quarters of the rows with irrelevant changes and early or late entrants. It also covers unknown sizes, discontinuity, incomplete or missing feeds, scope changes and unchanged revisions. Answers changed on 36/54 transitions.
+
+Against revision refresh the rule saved 378 images on sparse annotation changes. Early and late entrants cost an extra 6 and 126 images respectively. All other strata tied. Thus $378-6-126=246$, or 2.87\% of 8,568. The rule passes the registered floor and efficiency test, yet the entire benefit depends on the frequency of one type of change.
+
+\boxnote{\textbf{Limit.} Without trustworthy change coverage or a cheap size estimate, keep revision refresh. The result does not support purchasing or maintaining a change feed for this purpose alone.}
+
+\topic{06}{From result design to agent evaluation}
+\sub{Separating the failure modes}
+A reader may lack evidence or fail to use evidence it has. Work on sufficient context [2] and iterative gap judgments [3] motivates that distinction. Metamorphic MCP testing [5] can find inconsistent behavior without gold labels. Here we pay for an independent answer to identify a narrower failure, identical tool views requiring different behavior. The finite lookup bound assumes a known prior and optimal reader. It does not estimate an LLM's success probability.
+
+\sub{A deployment test for Kiro}
+Kiro Tool Search can defer schema loading [6]. This addresses discovery. The result after a call still needs its own tests. Run a paired comparison against the strongest simple tool, a complete scoped domain summary. Hold model, effort, permissions and task snapshots fixed. Log schema loading separately from invocation. Require the server's receipt and an independent semantic check. Validate a claim about all callers only after covering the entire authorized scope.
+
+Persist unresolved claims across compaction where supported. A CLI Stop hook can request another turn [7]. It cannot retract an already delivered answer. Use a client-side release gate where required. Negotiate the actual ACP extensions [8] and record missing usage as unknown. A pilot must preserve failed starts, cancellations, retries and unmetered assignments. Parent totals may already include delegated work [9].
+
+\sub{Evidence integrity and external validity}
+We repeated the historical offline pipeline and the mutation test. In the audited version seven of twelve edits reached the publisher. With the local execution index a clean copy published and all twelve edited copies were rejected. The index assumes a trusted checkout, exclusive execution and private records. It cannot authenticate live activity or prevent replay of an earlier genuine bundle.
+
+The earlier scripted trial had 45 completion claims and 10 rejections. Observed test and reviewer agreement was 6/9. These diagnose the harness. They supply no model performance estimate. Likewise, exhaustive enumeration removes sampling error only inside each defined domain. The same engineering project designed and scored these cases. Graphs, repeated calls and shifted states are related. We give exact denominators and no independent-sample confidence intervals.
+
+\boxnote{\textbf{Conclusion.} On these tasks a compact one-call answer retained the required facts. The more selective policy failed under a changed assumption. Make every shortcut state its premises, test what happens when each expires, and retain the plain summary as a fallback.}
+
+\topic{07}{Reproduction and primary sources}
+\sub{Artifact map}
+The \repo{research/kiro-evidence-lab/docs/research/kiro-evidence-lab}{project guide} contains the build prompts, commands and limitations. Start from merged baseline \repo{98e5d12}{98e5d12}. The prior audit and original warehouse comparison are in \repo{35c3e34/docs/research/independent-review}{35c3e34}. See the fixed chronology below. Hashes identify repository commits, not signatures.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Commit & Frozen material\\\midrule
+\repo{a60b9d3}{a60b9d3} & Follow-up protocol before comparisons\\
+\repo{70cf6b4}{70cf6b4}, \repo{63fda56}{63fda56} & Import workload and adaptive workload\\
+\repo{7abfbba}{7abfbba} & Finite reader bounds, subset search and decoders\\
+\repo{b17b2e4}{b17b2e4} & Additional transfer test plan after the first analysis\\
+\repo{09b8b38}{09b8b38}, \repo{95d9936}{95d9936} & Size gate and local MCP experiment\\
+\repo{d1072a2}{d1072a2} & Transfer evaluator and opt-in paper publication\\\bottomrule
+\end{tabular*}
+\end{center}
+
+Run the stage sequence in a fresh local directory. The \code{publish} command with \code{--paper-out} regenerates the study in a separate evaluator process. The resulting \code{paper.json} includes input digests, arm totals, all subset scores, per-scenario results and transport controls. Build this PDF with two passes of pdfLaTeX. The tests use Python 3.12.14. The local transport uses no external server or credentials.
+
+\sub{References}
+{\small\setlength\parskip{4pt}
+\refrow{1}{T. Gogacz and J. Marcinkowski. \emph{Red Spider Meets a Rainworm: Conjunctive Query Finite Determinacy Is Undecidable}. arXiv:1512.01681, 2015.}{https://arxiv.org/abs/1512.01681}
+\refrow{2}{\emph{Sufficient Context: A New Lens on Retrieval Augmented Generation Systems}. ICLR, 2025. OpenReview record Jjr2Odj8DJ.}{https://openreview.net/forum?id=Jjr2Odj8DJ}
+\refrow{3}{M. Li et al. \emph{S2G-RAG: Structured Sufficiency and Gap Judging for Iterative Retrieval-Augmented QA}. ACL, 2026.}{https://aclanthology.org/2026.acl-long.1185/}
+\refrow{4}{Model Context Protocol. \emph{Tools}. Specification revision 2025-06-18.}{https://modelcontextprotocol.io/specification/2025-06-18/server/tools}
+\refrow{5}{Z. Liu and Y. Zhang. \emph{SGVEF-LOOP: Coverage-Guided Progressive Topological Exploration and Fact-Grounded Metamorphic Evaluation for MCP Agents}. ACL, 2026.}{https://aclanthology.org/2026.acl-long.1224/}
+\refrow{6}{Kiro. \emph{Tool Search}. Accessed 13 December 2026.}{https://kiro.dev/docs/mcp/tool-search/}
+\refrow{7}{Kiro. \emph{Hook types}. Accessed 13 December 2026.}{https://kiro.dev/docs/hooks/types/}
+\refrow{8}{Kiro. \emph{Migrate an ACP client to CLI V3}. Accessed 13 December 2026.}{https://kiro.dev/docs/cli/v3/acp-migration/}
+\refrow{9}{Agent Client Protocol. \emph{Subagents}, v1. Accessed 13 December 2026.}{https://agentclientprotocol.com/protocol/v1/subagents}
+}
+\end{document}
