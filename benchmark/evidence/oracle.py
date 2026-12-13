@@ -3,7 +3,6 @@
 import datetime as dt
 import json
 import sqlite3
-from collections import Counter
 from pathlib import Path
 
 
@@ -242,13 +241,38 @@ class LocalCandidate:
                 raise OracleInputError("unknown-tool", "unknown tool")
             return self._base(tool, arguments, content)
         except OracleInputError as exc:
-            return {
-                "status": "error",
-                "tool": tool,
-                "arguments": arguments,
-                "error": {"code": exc.code, "message": exc.message},
-                "receipt": self._receipt(),
-            }
+            response = self._base(tool, arguments, None, status="error")
+            response["error"] = {"code": exc.code, "message": exc.message}
+            return response
+
+
+def same_value(actual, expected):
+    """JSON comparison with integer counts and numeric hours, never boolean coercion."""
+    if isinstance(expected, dict):
+        return (isinstance(actual, dict) and actual.keys() == expected.keys()
+                and all(same_value(actual[key], value) for key, value in expected.items()))
+    if isinstance(expected, list):
+        return (isinstance(actual, list) and len(actual) == len(expected)
+                and all(same_value(x, y) for x, y in zip(actual, expected)))
+    if type(expected) is float:
+        return type(actual) in (int, float) and actual == expected
+    return type(actual) is type(expected) and actual == expected
+
+
+def local_metadata(oracle, tool, arguments, response):
+    receipt = response.get("receipt")
+    well_formed = (
+        isinstance(receipt, dict)
+        and all(isinstance(receipt.get(k), str) and receipt[k].strip() for k in ("receipt_id", "process_run_id"))
+        and receipt.get("externally_correlated", False) is False
+    )
+    return {
+        "tool": response.get("tool") == tool,
+        "arguments": same_value(response.get("arguments"), arguments or {}),
+        "dataset_id": response.get("dataset_id") == oracle.dataset_id,
+        "classification": response.get("data_classification") == oracle.classification,
+        "receipt_well_formed": well_formed,
+    }
 
 
 def grade_candidate(oracle, tool, arguments, candidate_result):
@@ -260,12 +284,19 @@ def grade_candidate(oracle, tool, arguments, candidate_result):
         expected_content = None
         expected_error = {"code": exc.code, "message": exc.message}
 
-    if candidate_result is None or candidate_result.get("status") == "unavailable":
+    if not isinstance(candidate_result, dict) or candidate_result.get("status") == "unavailable":
         return {"grade": "unavailable", "passed": False, "reason": "candidate observation unavailable", "expected": expected_content}
 
+    metadata_checks = local_metadata(oracle, tool, arguments, candidate_result)
     if expected_error is not None:
-        error = candidate_result.get("error") if isinstance(candidate_result, dict) else None
-        passed = candidate_result.get("status") == "error" and isinstance(error, dict) and error.get("code") == expected_error["code"]
+        error = candidate_result.get("error")
+        passed = (
+            all(metadata_checks.values())
+            and candidate_result.get("status") == "error"
+            and isinstance(error, dict) and error.get("code") == expected_error["code"]
+            and isinstance(error.get("message"), str) and bool(error["message"].strip())
+            and candidate_result.get("content") is None
+        )
         return {
             "grade": "structured_input_error" if passed else "incorrect",
             "passed": passed,
@@ -276,7 +307,14 @@ def grade_candidate(oracle, tool, arguments, candidate_result):
 
     if candidate_result.get("status") == "incomplete":
         action = candidate_result.get("next_action")
-        usable = isinstance(action, dict) and isinstance(action.get("tool"), str) and isinstance(action.get("arguments"), dict)
+        # The public mock models a two-page decision, not an actual tool receipt.
+        usable = (
+            tool == "get_demo_rework_summary" and isinstance(action, dict)
+            and candidate_result.get("tool", tool) == tool
+            and same_value(candidate_result.get("arguments", arguments), arguments)
+            and action.get("tool") == tool + "_page"
+            and same_value(action.get("arguments"), {"page": 2})
+        )
         return {
             "grade": "incomplete_requires_expansion" if usable else "incorrect",
             "passed": usable,
@@ -286,20 +324,15 @@ def grade_candidate(oracle, tool, arguments, candidate_result):
         }
 
     content = candidate_result.get("content")
-    content_ok = content == expected_content
-    metadata_checks = {
-        "status_complete": candidate_result.get("status") == "complete",
-        "dataset_id": candidate_result.get("dataset_id") == oracle.dataset_id,
-        "classification": candidate_result.get("data_classification") == oracle.classification,
-        "receipt_well_formed": isinstance(candidate_result.get("receipt"), dict)
-        and isinstance(candidate_result["receipt"].get("receipt_id"), str)
-        and isinstance(candidate_result["receipt"].get("process_run_id"), str),
-        "receipt_externally_correlated": bool(candidate_result.get("receipt", {}).get("externally_correlated")),
-    }
-    passed = content_ok and all(value for key, value in metadata_checks.items() if key != "receipt_externally_correlated")
+    content_ok = same_value(content, expected_content)
+    metadata_checks["status_complete"] = candidate_result.get("status") == "complete" and "error" not in candidate_result
+    passed = content_ok and all(metadata_checks.values())
+    # No external trace is available in this local evaluator.
+    metadata_checks["receipt_externally_correlated"] = False
     differing_fields = []
     if isinstance(content, dict) and isinstance(expected_content, dict):
-        differing_fields = sorted(key for key in set(content) | set(expected_content) if content.get(key) != expected_content.get(key))
+        differing_fields = sorted(key for key in set(content) | set(expected_content) if key not in content or key not in expected_content
+                                  or not same_value(content[key], expected_content[key]))
     elif not content_ok:
         differing_fields = ["content"]
     return {
