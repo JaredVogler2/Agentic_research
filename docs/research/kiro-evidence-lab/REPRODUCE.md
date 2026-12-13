@@ -60,3 +60,11 @@ pdftotext -layout docs/research/kiro-evidence-lab/paper/evidence.pdf - | head -2
 - `imports.local` and `imports.routes` supply Tables 3 and 4. Each error condition is deliberately injected. A matched disposition means the receiving harness classified that condition correctly.
 - `freshness.original` and `freshness.new` give Table 5. Each `by_kind` object shows under which workload a method wins or loses.
 - This paper's original and follow-up decisions are in [PROTOCOL.md](PROTOCOL.md) and [SHIFT.md](SHIFT.md). For the earlier audit see [the review](../independent-review/REVIEW.md). No pre-existing holdout became independent through reuse.
+
+## Verification record
+
+On 2026-12-13 the initial shell recipe stopped after Stage 08 because a second fresh-root assertion ran after creation. The corrected recipe at 4db7ba6 ran from a new root and produced an empty diff for both earlier publications and the paper JSON. All 12 altered bundles were refused and the unchanged control published. Recomputing the JSON with PYTHONHASHSEED=739 also matched. The full suite passed 245 tests, skipped the PowerShell installer because pwsh was absent and emitted one third-party AnyIO deprecation warning. The Power drift check passed. Poppler and Ghostscript read all eight pages.
+
+For prompt quality control we checked local links, command syntax and stage ordering. A separate Draft 2020-12 schema check accepted 15 example summaries and rejected 75 malformed examples. Those are format tests only. No Kiro participant executed the prompt series.
+
+The published source inventory covers the historical Python modules, including the CLI and publisher. Stage 14 will change these two source files. Preserve the original JSON and archived code revision. In the new implementation keep the historical byte-for-byte comparison running in a clean checkout at the paper revision and separately assert that the new CLI reproduces every score. Record the two distinct source digests. Do not silently refresh historical scores to absorb implementation drift.
