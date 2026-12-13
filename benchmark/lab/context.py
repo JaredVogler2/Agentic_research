@@ -55,7 +55,8 @@ def resolve(references, root=None):
             raise EvidenceError("unsupported reference %s" % reference)
         if pattern.startswith("/") or ".." in pattern.split("/"):
             raise EvidenceError("reference leaves the fixture root")
-        matched = sorted(p for p in RESOURCES if fnmatch.fnmatch(p, pattern) or p == pattern)
+        matched = sorted(p for p in RESOURCES if fnmatch.fnmatch(p, pattern) or p == pattern
+                         or fnmatch.fnmatch(p, pattern.replace("**/", "")))
         out.extend(p for p in matched if p not in out)
     return out
 
@@ -119,7 +120,7 @@ def evaluate(selected, tasks, comment=False):
     rows = {}
     for task in tasks:
         stages = model(selected, task, comment)
-        rows[task] = {"passed": grade(task, reader(stages)), **{k: measure(v) for k, v in stages.items()}}
+        rows[task] = {"ok": grade(task, reader(stages)), **{k: measure(v) for k, v in stages.items()}}
     return rows
 
 
@@ -128,7 +129,7 @@ def propose(plan):
     selected = resolve(AGENT_GLOBS)
     for path in OPTIONAL:
         trial = [p for p in selected if p != path]
-        if all(r["passed"] for r in evaluate(trial, plan["development_tasks"]).values()):
+        if all(r["ok"] for r in evaluate(trial, plan["development_tasks"]).values()):
             selected = trial
     return selected
 
@@ -153,29 +154,29 @@ def execute(ctx):
             errors.append("an escaping or unsupported reference was accepted")
         except EvidenceError:
             pass
-    if any(results[name]["inert_rule"]["passed"] for name in variants):
+    if any(results[name]["inert_rule"]["ok"] for name in variants):
         errors.append("the inert rule passed somewhere")
     if not check_grader():
         errors.append("grader failed its violating or alternative outputs")
     start = {name: sum(r["session_start"]["bytes"] for r in rows.values()) // len(rows)
              for name, rows in results.items() if name != "comment_only"}
-    failures = {name: sorted(t for t in plan["holdout_tasks"] if not results[name][t]["passed"])
+    failures = {name: sorted(t for t in plan["holdout_tasks"] if not results[name][t]["ok"])
                 for name in variants}
     new_failures = sorted(set(failures["proposed"]) - set(failures["unchanged"]))
     smaller = start["proposed"] < start["unchanged"] and start["proposed"] < start["hand_scoped"]
-    pair = {"single_omissions_pass": all(results["omit:%s" % p]["pair_rule"]["passed"]
-                                         for p in ("steering/api-guide.md", "power/evidence/resource.md")),
-            "joint_omission_passes": results["omit_pair:J1"]["pair_rule"]["passed"]}
+    pair = {"single_omissions_keep_rule": all(results["omit:%s" % p]["pair_rule"]["ok"]
+                                              for p in ("steering/api-guide.md", "power/evidence/resource.md")),
+            "joint_omission_keeps_rule": results["omit_pair:J1"]["pair_rule"]["ok"]}
     status = "FAIL" if errors else ("PASS" if smaller and not new_failures else "NEGATIVE")
     metrics = {
         "variants": {name: {"resources": len(sel), "session_start_bytes": start[name],
                             "holdout_failures": failures[name]} for name, sel in variants.items()},
-        "per_task": {name: {t: {"passed": r["passed"], "session_start": r["session_start"],
+        "per_task": {name: {t: {"ok": r["ok"], "session_start": r["session_start"],
                                 "first_action": r["first_action"], "completion": r["completion"]}
                             for t, r in rows.items()} for name, rows in results.items()
                      if name in ("unchanged", "hand_scoped", "proposed", "comment_only")},
         "proposed_resources": variants["proposed"], "new_holdout_failures_vs_unchanged": new_failures,
-        "pair_rule": pair, "comment_only_preserved": results["comment_only"]["comment_only_change"]["passed"],
+        "pair_rule": pair, "comment_only_preserved": results["comment_only"]["comment_only_change"]["ok"],
         "auto_selection": "unknown, modeled as included", "observed_loading": "NOT RUN",
         "observed_model_usage": "NOT RUN", "errors": errors,
     }

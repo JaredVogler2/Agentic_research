@@ -34,7 +34,7 @@ def test_file_match_near_miss_skill_and_deferred_loading():
 def test_grader_has_violating_and_alternative_outputs_and_the_inert_rule_fails():
     assert context.check_grader()
     rows = context.evaluate(context.resolve(context.AGENT_GLOBS), ["inert_rule", "pair_rule"])
-    assert not rows["inert_rule"]["passed"] and rows["pair_rule"]["passed"]
+    assert not rows["inert_rule"]["ok"] and rows["pair_rule"]["ok"]
 
 
 def test_duplicates_counted_by_occurrence_and_distinct_content():
@@ -45,9 +45,9 @@ def test_duplicates_counted_by_occurrence_and_distinct_content():
 def test_joint_omission_loses_a_rule_that_single_omissions_keep():
     unchanged = context.resolve(context.AGENT_GLOBS)
     for path in ("steering/api-guide.md", "power/evidence/resource.md"):
-        assert context.evaluate([p for p in unchanged if p != path], ["pair_rule"])["pair_rule"]["passed"]
+        assert context.evaluate([p for p in unchanged if p != path], ["pair_rule"])["pair_rule"]["ok"]
     both = [p for p in unchanged if p not in ("steering/api-guide.md", "power/evidence/resource.md")]
-    assert not context.evaluate(both, ["pair_rule"])["pair_rule"]["passed"]
+    assert not context.evaluate(both, ["pair_rule"])["pair_rule"]["ok"]
 
 
 def test_proposal_uses_development_tasks_and_keeps_safety():
