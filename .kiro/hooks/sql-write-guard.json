@@ -24,6 +24,17 @@
       "timeout": 10
     },
     {
+      "name": "block-sql-writes-bounded",
+      "description": "Block write or DDL SQL sent through the bounded MCP proxy",
+      "trigger": "PreToolUse",
+      "matcher": "@bounded",
+      "action": {
+        "type": "command",
+        "command": "python3 .kiro/hooks/scripts/sql_guard.py"
+      },
+      "timeout": 10
+    },
+    {
       "name": "scan-sql-scripts-run-from-shell",
       "description": "Scan SQL files named in database client shell commands for write or DDL statements",
       "trigger": "PreToolUse",
