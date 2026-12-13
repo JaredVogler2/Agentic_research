@@ -1,6 +1,8 @@
 """Public behavior suite and independent grading for evidence-preserving tools."""
 
 import copy
+import hashlib
+import sqlite3
 import json
 from collections import Counter
 from pathlib import Path
@@ -47,34 +49,43 @@ def run_private_suite(path, base_fixture, public_ids):
             "reason": "no independently withheld suite supplied",
             "published": {"case_count": 0, "passed": None},
         }
-    suite = json.loads(Path(path).read_text(encoding="utf-8"))
-    cases = suite.get("cases", [])
+    source = Path(path).read_bytes()
+    digest = hashlib.sha256(source).hexdigest()
+    suite = json.loads(source)
+    cases = suite.get("cases") if isinstance(suite, dict) else None
+    if not isinstance(cases, list) or not cases or not all(isinstance(case, dict) for case in cases):
+        raise ValueError("private suite requires a nonempty array of cases")
     ids = [case.get("case_id") for case in cases]
     if any(not isinstance(case_id, str) or not case_id for case_id in ids):
         raise ValueError("private cases require opaque nonempty case_id")
     if len(ids) != len(set(ids)) or set(ids) & set(public_ids):
         raise ValueError("duplicate case IDs across private or public partitions")
-    verdicts = []
+    if any("candidate_result" not in case for case in cases):
+        raise ValueError("private cases require a frozen candidate_result from the evaluated adapter")
+    if not all(isinstance(suite.get(k), str) and suite[k].strip() for k in ("suite_version", "generator_version")):
+        raise ValueError("private suites require nonempty suite_version and generator_version")
     categories = Counter()
     for case in cases:
         fixture = copy.deepcopy(base_fixture)
         for mutation in case.get("mutations", []):
             fixture = mutate_job(fixture, mutation["job_id"], mutation["field"], mutation["value"])
-        if "candidate_result" not in case:
-            raise ValueError("private case %s requires a frozen candidate_result from the evaluated adapter" % case["case_id"])
-        result = case["candidate_result"]
-        record = execute_case(case["case_id"], fixture, case["tool"], case.get("arguments") or {}, result)
-        verdicts.append(record)
+        arguments = case.get("arguments", {})
+        if (case["tool"] not in ("list_demo_aircraft", "get_demo_job", "get_demo_rework_summary")
+                or not isinstance(arguments, dict)):
+            raise ValueError("private cases must use the public tool contract")
+        record = execute_case(case["case_id"], fixture, case["tool"], arguments, case["candidate_result"])
         categories[record["verdict"]["grade"]] += 1
-    # Private expected outputs and mutations stay in the evaluator workspace.
+    # Count only completed answers and validated input errors as solved.
+    solved = categories["complete_correct"] + categories["structured_input_error"]
     return {
-        "status": "PASS" if all(item["verdict"]["passed"] for item in verdicts) else "FAIL",
+        "status": "PASS" if solved == len(cases) else "FAIL",
+        "suite_sha256": digest,
         "suite_version": suite.get("suite_version"),
         "generator_version": suite.get("generator_version"),
         "fixture_digest": fixture_digest(base_fixture),
         "published": {
-            "case_count": len(verdicts),
-            "passed": sum(item["verdict"]["passed"] for item in verdicts),
+            "case_count": len(cases),
+            "passed": solved,
             "categories": dict(categories),
         },
     }
@@ -211,7 +222,8 @@ def run_verify(fixtures, private_suite=None):
         ),
     ]
 
-    public_ids = [record["case_id"] for record in public]
+    public_ids = [record["case_id"] for record in public + controls + original_verdicts + [recovery]]
+    public_ids.extend(item["first_discriminating_case"]["case_id"] for item in mutants)
     mock_case = execute_case(
         "mock-heldout-001", irrelevant_fixture, "get_demo_rework_summary", WEEK,
         LocalCandidate(irrelevant_fixture).call("get_demo_rework_summary", WEEK),
@@ -225,13 +237,34 @@ def run_verify(fixtures, private_suite=None):
 
     try:
         held_out = run_private_suite(private_suite, fixture, public_ids + ["mock-heldout-001"])
-    except (OSError, ValueError, TypeError, KeyError) as exc:
-        held_out = {"status": "FAIL", "reason": "invalid private suite: %s" % exc, "published": {"case_count": 0, "passed": 0}}
+    except (OSError, ValueError, TypeError, KeyError, OverflowError, sqlite3.Error):
+        held_out = {"status": "FAIL", "reason": "invalid private suite", "published": {"case_count": None, "passed": None}}
 
-    public_pass = all(record["verdict"]["passed"] for record in public)
-    mutants_rejected = all(not item["first_discriminating_case"]["verdict"]["passed"] for item in mutants)
+    public_pass = all(
+        record["verdict"]["grade"] == (
+            "structured_input_error" if record["case_id"].startswith("public-error-") else "complete_correct"
+        ) for record in public
+    )
+    # A missing result or a bad envelope provides no evidence of semantic sensitivity.
+    changed_summary = ["by_aircraft", "job_count", "source_job_ids", "total_actual_hours"]
+    fields = {
+        "wrong-source-attribution": ["source_job_ids"],
+        "stale-aircraft-breakdown": ["by_aircraft"],
+    }
+    discriminators = [item["first_discriminating_case"] for item in mutants]
+    for item, failure in zip(mutants, discriminators):
+        verdict = failure["verdict"]
+        item["detected_as_intended"] = (
+            verdict["grade"] == "incorrect_complete"
+            and verdict["differing_fields"] == fields.get(item["mutant"], changed_summary)
+            and all(v for k, v in verdict["metadata_checks"].items() if k != "receipt_externally_correlated")
+        )
+    mutants_rejected = all(item["detected_as_intended"] for item in mutants)
+    observations = public + controls + original_verdicts + discriminators + [recovery, mock_case]
     recovery_pass = recovery["verdict"]["passed"] and recovery["verdict"]["grade"] == "incomplete_requires_expansion"
-    controls_pass = all(record["verdict"]["passed"] for record in controls)
+    controls_pass = all(
+        record["verdict"]["grade"] == "complete_correct" for record in controls + original_verdicts + [mock_case]
+    )
     public_counts = Counter(record["verdict"]["grade"] for record in public)
     mutant_counts = Counter(item["first_discriminating_case"]["verdict"]["grade"] for item in mutants)
     status = "PASS" if public_pass and mutants_rejected and recovery_pass and controls_pass and mock_heldout["status"] == "PASS" and held_out["status"] in {"PASS", "NOT RUN"} else "FAIL"
@@ -262,8 +295,8 @@ def run_verify(fixtures, private_suite=None):
             "mutant_first_case_grades": dict(mutant_counts),
             "proper_recoveries": int(recovery_pass),
             "controls_total": len(controls),
-            "controls_passed": sum(record["verdict"]["passed"] for record in controls),
-            "missing_observations": 0,
+            "controls_passed": sum(record["verdict"]["grade"] == "complete_correct" for record in controls),
+            "missing_observations": sum(record["verdict"]["grade"] == "unavailable" for record in observations),
             "held_out_not_run": int(held_out["status"] == "NOT RUN"),
         },
         "private_suite_format": {

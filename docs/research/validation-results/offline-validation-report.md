@@ -49,20 +49,20 @@ This public scripted diagnostic cannot support a promotion decision.
 
 ## Behavioral grading
 
-- ACP queries: 25 graded; 19 semantically correct; 14 with correct attribution; 8 grouping checks passed (13 exact-view claims omitted grouping); 19 complete-coverage results; 15 freshness confirmations; 5 correct structured errors.
-- SQL queries: 6 graded; 5 semantically correct; 5 with correct row attribution; 5 grouping checks passed; 5 complete-coverage results; 6 freshness confirmations.
+- ACP queries: 25 graded; 19 semantically correct; 14 with correct attribution; 8 grouping checks passed (13 without a grouping check, including errors and partial answers); 19 complete-coverage results; 6 freshness confirmations; 5 correct structured errors.
+- SQL queries: 6 graded, 5 semantically correct, 5 with correct row attribution and 6 matching snapshot labels. Grouping and page coverage unavailable.
 - Reviews: 6 graded; 2 seeded findings recalled; 0 false findings; 2 correct citation outcomes.
 - Patches: 15 graded; 8 protected public-interface test passes; 9 diff-only reviewer accepts; 3 reviews pending.
-- Verified commitments: 45; erroneous verified: 10; verified among assignments: 86.5%. No live zero-error upper bound is reported.
+- Participants marked 45 outputs complete (86.5% of assignments), including stopped patches. Graders rejected 10 of these. Verification declarations and their error rate are unavailable.
 
 ## Operational diagnostics
 
 - Assigned cache-state strata (cache behavior itself was not observed): `{"cold": {"accepted": 22, "assigned": 27}, "warm": {"accepted": 13, "assigned": 25}}`.
 - Assignment-order outcomes: `{"1": {"accepted": 9, "assigned": 14}, "2": {"accepted": 9, "assigned": 14}, "3": {"accepted": 8, "assigned": 14}, "4": {"accepted": 4, "assigned": 5}, "5": {"accepted": 5, "assigned": 5}}`.
 - Models: `['scripted-participant-v1']`; surfaces: `['offline-local']`; runtime drift observed: `False`.
-- Expansions: 1 assignments (1.9%); retries: 3; repairs: 2 accepted and 0 introduced errors.
-- Per-assignment calls median/p90: 1.0/2; recovery reads: 0.0/0; visible characters: 773.0/1009.
-- Reviewer agreement: 12 of 15 observed decisions; accounting coverage by outcome remains in machine-readable `summary.json`.
+- Expansions: 1 assignments (1.9%); retries: 3; retry chains: 2 accepted and 0 introduced errors.
+- Scripted per-assignment calls median/p90: 1.0/2; recovery reads: 0.0/0; visible characters: 773.0/1009.
+- Test and scripted reviewer agreement: 6 of 9 observed decisions; accounting coverage by outcome remains in machine-readable `summary.json`.
 
 ## Controller and handoff
 
@@ -84,7 +84,7 @@ The paper's quality, credit-ratio, human-review and zero-error thresholds are il
 
 ## Limitations
 
-- All assignment outcomes are scripted public-fixture diagnostics, not Kiro performance measurements.
+- Elapsed seconds and call counts are placeholders. All assignment outcomes are scripted public-fixture diagnostics, not Kiro performance measurements.
 - No Kiro credits, provider charges, cache accounting or active human minutes were observed.
 - One synthetic fixture and repeated transformations do not estimate production risk or between-repository uncertainty.
 - Pending staff reviews remain unknown and are shown as acceptance ranges.
@@ -93,7 +93,7 @@ The paper's quality, credit-ratio, human-review and zero-error thresholds are il
 ## Rebuild inputs
 
 - `assignments.json`: `fb08e0ab10da4320ef98d8fb9933961af18f11b6fd569942154605441df057d2`
-- `attempts.jsonl`: `9f6951b7d37b74921abccaef539f9e2e74d226c7478c61931754a9f39b85f2df`
-- `grades.jsonl`: `4696d6f615a918fa6f5ca0ce717dafd1847d48a873716518bd41107a74ff8b25`
-- `manifest.json`: `7f943bfb6aff2f462773626be6ef413d800721d03eb1b45996e9d6d98ade84bd`
-- `summary.json`: `fbe095cf3a800b1fe5def2f94dd8c9ff0ead05ccf3a2468957c084737583972d`
+- `attempts.jsonl`: `4f53c84a651998b420b86eb283680fe8dbe2a256946f305956666cf4392142fd`
+- `grades.jsonl`: `25a58565375ab9e6e642bc3f1bb10c6828a86dc46c296b11f03a7a379ed8d910`
+- `manifest.json`: `f3c82b31fccee03e861a7539578afefb343bcd8d60c1d1d8b0f4015c81b7ad91`
+- `summary.json`: `4ab81422e1dc5cd509abf9d4843ac9b755f63693b3787a6ee631d318e2e1deba`

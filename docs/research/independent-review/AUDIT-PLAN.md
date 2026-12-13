@@ -1,0 +1,3 @@
+# Reproduction and falsification plan
+
+Before running the stage sequence, freeze the comparator at PR 4 head 8984fca. Expect all five Stage 07 digests and both published files to match after the documented manual setup. Require zero byte differences for exact reproduction. Preserve and explain exceptions. Repeat the original public scripted trial unchanged, with no inference across arms. For adversarial checks compare valid controls with individual mutations, including coordinated rewrites. Require acceptance of valid variants and refusal of all invalid variants at the claimed boundary. Any counterexample defeats the corresponding universal claim. These are diagnostic tests, with no live or confirmatory inference.

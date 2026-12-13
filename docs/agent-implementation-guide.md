@@ -111,22 +111,22 @@ Then, on every machine regardless of route: set the environment variables, add t
 
 | Hook file | Trigger and matcher | Action | Effect |
 |---|---|---|---|
-| `sql-write-guard.json` | `PreToolUse` on `@teradata`, `@sqlserver`, `shell` | `python3 .kiro/hooks/scripts/sql_guard.py` | Exit 2 (block) if write or DDL SQL appears in tool input or in a SQL file run through a database client shell command |
+| `sql-write-guard.json` | `PreToolUse` on `@teradata`, `@sqlserver`, `@bounded`, `shell` | `python3 .kiro/hooks/scripts/sql_guard.py` | Exit 2 (block) if write or DDL SQL appears in tool input or in a SQL file run through a database client shell command |
 | `secret-guard.json` | `PreToolUse` on `write`, `read`, `shell` | `python3 .kiro/hooks/scripts/secret_guard.py` | Exit 2 if content looks like a credential, or a path or command names `.env*` (not `.env.example`) or `~/.ssh` |
 | `validate-on-save.json` | `PostFileSave` matching `\.(json|md)$` | `validate_config.py` | Reports invalid JSON, bad front matter, em dashes |
 | `sql-review-on-save.json` | `PostFileSave` matching `\.sql$` | agent prompt | Reviews SQL against `sql-conventions` |
 | `context-reload.json` | `SessionStart`, `PostCompact` | `print_notes.py` | Prints `docs/notes/current-state.md` into context |
-| `post-change-review.json` | `Manual` | agent prompt | Delegates a read-only review to the `reviewer` agent |
+| `post-change-review.json` | `Manual` | agent prompt | Review prompt for `reviewer`. CLI V3 lists Manual without an invoke action. IDE supports only legacy Manual hooks |
 | `docs-sync.json` | `PostFileSave` on `.kiro/...` | agent prompt | Keeps README in step. Repository-specific, not installed |
 
 **How the guards work.**
 - `sql_guard.py` reads the hook event JSON from stdin. For non-shell tools it scans every string in `tool_input` after stripping comments and string literals, and blocks on `INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|GRANT|REVOKE|EXEC|EXECUTE|CALL|REPLACE|RENAME|COLLECT STATISTICS|BT|ET`. For shell it only acts when the command names a database client (`sqlcmd`, `osql`, `bteq`, `tdsql`, `bcp`, `mssql-cli`, `usql`, `isql`, `invoke-sqlcmd`), then scans the command and any `.sql` file it names (up to 1,000,000 bytes). Unreadable or oversized scripts are blocked.
 - `secret_guard.py` checks path keys (`path`, `file_path`, `filePath`, `file`, `paths`, `files`, `target`) and the shell `command` for `.env` and `.ssh`, then scans all strings against token patterns (GitLab `glpat-`, AWS `AKIA`, private keys, connection-string passwords, URIs with passwords, long bearer tokens). A `${VAR}` reference is allowed.
-- Both exit 0 on malformed input and 2 on a block. Per the [hook actions docs](https://kiro.dev/docs/hooks/actions/), any non-zero exit blocks PreToolUse and sends stderr to the agent.
+- Both exit 0 on malformed input and 2 on a block. Per the [hook actions docs](https://kiro.dev/docs/hooks/actions/), CLI V3 blocks PreToolUse on exit 2. Other nonzero exits warn and proceed on CLI. IDE blocks on any nonzero exit.
 - Both are stdlib-only Python. Tests: `tests/test_hook_scripts.py`.
 
 **Configuration and adaptation.**
-- `matcher` uses `@server` selectors (`@teradata`, `@sqlserver`) or categories (`read`, `write`, `shell`). Rename the `@server` to match your server name in `mcp.json`. If you route through the proxy, the model sees `mcp_bounded_<upstream>__<tool>` (`proxy/README.md`), so add a matcher `@bounded` (or `@bounded/<upstream>__*`) for the SQL guard. Without it, the guard does not see calls made through the proxy.
+- `matcher` uses `@server` selectors (`@teradata`, `@sqlserver`) or categories (`read`, `write`, `shell`). Rename the `@server` to match your server name in `mcp.json`. If you route through the proxy, the model sees `mcp_bounded_<upstream>__<tool>` (`proxy/README.md`), so the SQL guard includes `@bounded`. It skips the example GitLab upstream (`gitlab__*`) and scans nested describe calls. Adapt this exception if you rename an upstream. The guard is a heuristic. Keep database credentials read-only.
 - Prefer `@server` selectors over hand-written `mcp_*` globs, which can over-match (`docs/research/kiro-verification-log.md`).
 - `BLOCKED` in `sql_guard.py` and `PATTERNS` in `secret_guard.py` are the lists to extend for your dialects and token formats.
 - The `command` string starts with `python3`. The installer rewrites it to the detected launcher, and for user scope to the absolute installed script path (`HOOK_CMD_RE` and `render_hook` in `installers/install.py`). When copying by hand, set the launcher yourself (`python` or `py -3` on Windows) and use an absolute path if the hook lives in `~/.kiro/hooks`.
@@ -334,7 +334,7 @@ Work top to bottom. Tick each item on your machine.
   - server names in `.kiro/steering/mcp-usage.md` and the skills
   - `gitlab-agent` prompt text ("Use only the gitlab MCP server")
 - [ ] **Tool-name patterns.** Run your servers, list their real tool names, and fix the allow and deny globs in the agents, `deny_tools` in `proxy.json`, and `describe_allow_tools` if needed. Do not trust the example names.
-- [ ] **Proxy naming.** If you use the proxy, tools are `<upstream>__<tool>` under the server `bounded`. Add `@bounded` to the SQL guard matcher and change agent patterns accordingly.
+- [ ] **Proxy naming.** If you use the proxy, tools are `<upstream>__<tool>` under the server `bounded`. Check the `@bounded` SQL guard matcher and change agent patterns accordingly.
 - [ ] **Paths.** Absolute paths for the proxy script and config in `mcp.json`. Absolute script paths for hooks in `~/.kiro/hooks` (the installer does this). `dab-config.json` location. `docs/notes/current-state.md` path.
 - [ ] **Env var names.** Keep names consistent across `.env.example`, `.kiro/settings/mcp.json`, `proxy.json`, and the Power `mcp.json`. Set values in the OS environment only. Add the names to `Mcp Approved Env Vars` (IDE). Restart Kiro after setting them (`setx` on Windows needs a restart).
 - [ ] **GitLab host.** Replace `gitlab.example.com` in `.kiro/settings/mcp.json` and `proxy.json`.

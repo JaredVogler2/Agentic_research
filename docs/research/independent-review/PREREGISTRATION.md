@@ -1,0 +1,19 @@
+# Preregistration before implementation or comparison
+
+2026-12-13 UTC. Deterministic offline development experiments. No model participant. Neither suite estimates production prevalence. Commit the self-authored held-out family separately before runtime code. Keep it in tests, outside the runtime import graph. Do not tune on its measurements. No replacement of failures. Publish aggregates and retain the commands. Tests and synthetic inputs are public after this work.
+
+## A. Equal-view search
+
+Hypothesis: at identical view and answer evaluation counts, comparing all equal-view classes will find more lossy projections than comparing every variant to a single unmodified anchor. Unit is one candidate projection on one finite domain. Compare (1) anchor against every state, (2) a strong exhaustive pairwise reference, and (3) canonical JSON grouping with one witness per violating class. Include a plain complete domain summary and full rows as lossless negative controls. Include a projection with loss away from the anchor. Same view means the entire specified deterministic semantic observation, including order. No timestamp or snapshot stripping by the algorithm.
+
+Primary outcome is number of actually lossy projections detected divided by number labeled lossy before execution. Quality floor: no flags on lossless controls, no missing or invalid witnesses on lossy cases and exact agreement on violating classes with exhaustive reference. A crash or missing evaluation is a miss and fails the floor. Prefer grouping for further testing only if this floor holds, recall exceeds anchor, and view-key comparisons or dictionary probes are fewer than unordered pairs. Count one dictionary lookup per state and one equality check per tested pair. These are abstract operations, not time. No superiority claim over exhaustive recall.
+
+## B. Membership-aware reuse
+
+Hypothesis: with a complete trusted before/after change feed, a predicate and projected-column check inspects fewer record images than re-running the exact plain summary, without reusing stale answers. Unit is one transition from a previously answered query. Compare (1) exact full rescan on every request, (2) revision equality else full refresh, (3) old-contributor-only invalidation as a negative control, and (4) proposed membership check. Old-ID arm observes changes to old contributors only. Force refresh on untrusted scope, revision discontinuity or missing feed for the proposed arm. All arms use the same frozen exact answer contract and independent SQL reference. Include both unchanged and materially changed results, entrants, exits, group or attribution changes at unchanged total and missing evidence. Include a large update where checking the feed can cost more.
+
+Primary outcome is total record images examined over all assigned transitions, counting every non-null before/after image supplied for inspection plus all current rows on fallback. Exclude initial equal cache fill, feed production, storage and oracle work. Charge failed attempts both the feed and a rescan and mark incorrect. Quality floor: every assigned answer exactly equals current SQL output and no changed answer is reused. Advance only if the proposed arm passes the floor, uses strictly fewer inspections than both safe baselines and the negative control exhibits stale reuse. Report per-transition regressions and conservative refreshes. No inference to billed usage or speed.
+
+## Decision scope and pilot
+
+Report counts, complete denominators, failure logs and finite-domain results without iid intervals. Fixes after a failed evaluation must retain that result and use a fresh suite for any new decision. No live or provider comparison under the current inputs. A future live trial requires separate approval, precommitted model, endpoints and independent grading, and an attributable checkpoint meter. See RESULTS for the pilot design.

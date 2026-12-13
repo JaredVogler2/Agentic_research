@@ -5,9 +5,9 @@ Also blocks read, write and shell calls that name .env files (except
 .env.example) or ~/.ssh. Path keys and the shell command are checked, not file
 content, so documentation that mentions ".env" is still allowed.
 
-Reads the hook event JSON on STDIN. Any non-zero exit blocks a PreToolUse
-call and STDERR is sent to the agent (confirmed in
-https://kiro.dev/docs/hooks/actions/); this script uses exit 2.
+Reads the hook event JSON on STDIN. Exit 2 blocks PreToolUse on CLI V3
+and IDE. Other non-zero exits may only warn in CLI V3.
+See https://kiro.dev/docs/hooks/actions/.
 """
 import json
 import re

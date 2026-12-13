@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """PreToolUse guard: block write or DDL SQL sent to database MCP tools.
 
-Reads the hook event JSON on STDIN. Any non-zero exit blocks a PreToolUse
-call and STDERR is sent to the agent (confirmed in
-https://kiro.dev/docs/hooks/actions/); this script uses exit 2.
+Reads the hook event JSON on STDIN. Exit 2 blocks PreToolUse on CLI V3
+and IDE. Other non-zero exits may only warn in CLI V3.
+See https://kiro.dev/docs/hooks/actions/.
 """
 import json
 import os
@@ -67,7 +67,13 @@ def main():
         return 0
     tool_input = event.get("tool_input", {})
     command = tool_input.get("command") if isinstance(tool_input, dict) else None
-    if isinstance(command, str):
+    # Bounded also exposes GitLab. A merge request title can contain SQL
+    # keywords, but its tool is not a database client. Inspect describe_*
+    # separately through the normal path because it can forward nested args.
+    tool_name = event.get("tool_name", "")
+    if tool_name.startswith(("mcp_bounded_gitlab__", "@bounded/gitlab__")):
+        return 0
+    if isinstance(command, str) and tool_name in {"execute_bash", "execute_pwsh", "shell"}:
         reason = scan_shell_command(command)
         if reason:
             sys.stderr.write(

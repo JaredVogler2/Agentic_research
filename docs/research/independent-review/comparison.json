@@ -1,0 +1,905 @@
+{
+  "evidence": "deterministic offline, self-authored",
+  "inventory": {
+    "arms": {
+      "membership": {
+        "above_scan": 30,
+        "assigned": 48,
+        "changed": 33,
+        "correct": 48,
+        "failures": 0,
+        "images": 2739,
+        "refresh_same": 3,
+        "reuse": 12,
+        "stale": 0
+      },
+      "old-ids": {
+        "above_scan": 27,
+        "assigned": 48,
+        "changed": 33,
+        "correct": 42,
+        "failures": 0,
+        "images": 2076,
+        "refresh_same": 9,
+        "reuse": 12,
+        "stale": 6
+      },
+      "revision": {
+        "above_scan": 0,
+        "assigned": 48,
+        "changed": 33,
+        "correct": 48,
+        "failures": 0,
+        "images": 2520,
+        "refresh_same": 12,
+        "reuse": 3,
+        "stale": 0
+      },
+      "summary": {
+        "above_scan": 0,
+        "assigned": 48,
+        "changed": 33,
+        "correct": 48,
+        "failures": 0,
+        "images": 2688,
+        "refresh_same": 15,
+        "reuse": 0,
+        "stale": 0
+      }
+    },
+    "by_kind": {
+      "bulk": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 336,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "bulk-last": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 504,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "comment": {
+        "membership": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 6,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "delete": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 165,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 165,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "entrant": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 0,
+          "failures": 0,
+          "images": 6,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 3
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "exit": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "gap": {
+        "membership": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "group": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "insert": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 0,
+          "failures": 0,
+          "images": 3,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 3
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 171,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 171,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "missing": {
+        "membership": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "nonmember": {
+        "membership": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 6,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 6,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "quantity": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "same": {
+        "membership": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 0,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 0,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 0,
+          "refresh_same": 0,
+          "reuse": 3,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "same-total": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 174,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "scope": {
+        "membership": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 0,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 3,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "swap-id": {
+        "membership": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 171,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "old-ids": {
+          "above_scan": 3,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 171,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 3,
+          "changed": 3,
+          "correct": 3,
+          "failures": 0,
+          "images": 168,
+          "refresh_same": 0,
+          "reuse": 0,
+          "stale": 0
+        }
+      }
+    },
+    "failures": []
+  },
+  "views": {
+    "results": [
+      {
+        "anchor": false,
+        "exhaustive": 0,
+        "grouped": 0,
+        "lossy": false,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "raw"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 0,
+        "grouped": 0,
+        "lossy": false,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "domain-summary"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 0,
+        "grouped": 0,
+        "lossy": false,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "with-count"
+      },
+      {
+        "anchor": true,
+        "exhaustive": 9,
+        "grouped": 9,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "first-two"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 1,
+        "grouped": 1,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "availability"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 15,
+        "grouped": 15,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "contributors"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 7,
+        "grouped": 7,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "total"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 16,
+        "grouped": 16,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "per-zone"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 12,
+        "grouped": 12,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "count-total"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 15,
+        "grouped": 15,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "ids-total"
+      },
+      {
+        "anchor": false,
+        "exhaustive": 1,
+        "grouped": 1,
+        "lossy": true,
+        "matches": true,
+        "pairs": 3240,
+        "probes": 81,
+        "projection": "over-cap"
+      }
+    ],
+    "states": 81
+  }
+}

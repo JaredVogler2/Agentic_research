@@ -3,6 +3,7 @@
 import argparse
 import sys
 
+from .integrity import record_execution
 from .preflight import run_preflight
 from .replay import run_replay, write_replay
 from .verify import run_verify, write_verify
@@ -12,7 +13,7 @@ from .canary import run_canary
 from .controller import run_controller
 from .trial import run_trial
 from .report import run_report
-from .publication import publish_validation
+from .publication import publish_validation, publish_comparisons
 
 
 def build_parser():
@@ -94,6 +95,7 @@ def build_parser():
     publish.add_argument("--fixtures", required=True, help="frozen fixture directory used by Stage 08")
     publish.add_argument("--trial-dir", required=True, help="frozen Stage 07 trial directory")
     publish.add_argument("--run-root", required=True, help="root containing Stages 01 through 06")
+    publish.add_argument("--comparison-out", help="also evaluate and publish the self-authored offline comparisons")
     publish.add_argument("--out", default="docs/research/validation-results", help="tracked review-package directory")
     return parser
 
@@ -110,6 +112,8 @@ def main(argv=None):
         print("%s: %s" % (manifest["status"], path))
         for error in manifest["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
+        if manifest["status"] == "PASS":
+            record_execution("00-preflight", args.out)
         return 0 if manifest["status"] == "PASS" else 1
     if args.command == "replay":
         result = run_replay(
@@ -121,6 +125,8 @@ def main(argv=None):
         print("%s: %s" % (result["status"], path))
         for error in result["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
+        if result["status"] == "PASS":
+            record_execution("01-replay", args.out)
         return 0 if result["status"] == "PASS" else 1
     if args.command == "verify":
         result = run_verify(fixtures=args.fixtures, private_suite=args.private_suite)
@@ -128,6 +134,8 @@ def main(argv=None):
         print("%s: %s" % (result["status"], path))
         for error in result["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
+        if result["status"] == "PASS":
+            record_execution("02-verify", args.out)
         return 0 if result["status"] == "PASS" else 1
     if args.command == "views":
         result = run_views(fixtures=args.fixtures, out=args.out, repository_root=args.repository_root)
@@ -135,6 +143,8 @@ def main(argv=None):
         print("%s: %s" % (result["status"], path))
         for error in result["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
+        if result["status"] == "PASS":
+            record_execution("03-views", args.out)
         return 0 if result["status"] == "PASS" else 1
     if args.command == "metering":
         result = run_metering(
@@ -147,6 +157,8 @@ def main(argv=None):
         print("%s: %s" % (result["status"], path))
         for error in result["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
+        if result["status"] == "PASS":
+            record_execution("04-metering", args.out)
         return 0 if result["status"] == "PASS" else 1
     if args.command == "canary":
         report, path = run_canary(
@@ -160,12 +172,16 @@ def main(argv=None):
         print("%s: %s" % (report["status"], path))
         for error in report["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
+        if report["status"] == "PASS":
+            record_execution("05-canary", args.out)
         return 0 if report["status"] == "PASS" else 1
     if args.command == "controller":
         result = run_controller(fixtures=args.fixtures, out=args.out, run_root=args.run_root)
         print("%s: %s/summary.json" % (result["status"], args.out.rstrip("/")))
         for error in result["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
+        if result["status"] == "PASS":
+            record_execution("06-controller", args.out)
         return 0 if result["status"] == "PASS" else 1
     if args.command == "trial":
         result = run_trial(
@@ -195,6 +211,8 @@ def main(argv=None):
             args.report_dir, args.out, args.fixtures, args.trial_dir, args.run_root
         )
         print("PASS: %s %s" % (report_path, summary_path))
+        if args.comparison_out:
+            print("Comparison record: %s" % publish_comparisons(args.comparison_out))
         return 0
     return 2
 

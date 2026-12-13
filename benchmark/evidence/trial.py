@@ -12,10 +12,11 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .integrity import record_execution
 from .oracle import LocalCandidate, SQLiteOracle, OracleInputError, load_fixture
 from .views import ViewService, normalize_report
 
-TRIAL_VERSION = "offline-trial-v1"
+TRIAL_VERSION = "offline-trial-v2"
 DEFAULT_SEED = 702026
 
 
@@ -83,6 +84,7 @@ def build_manifest(fixtures_digest, seed=DEFAULT_SEED, live_result=None):
         "trial_version": TRIAL_VERSION,
         "seed": seed,
         "mode": "offline-scripted-public-validation",
+        "measurement_limits": "Scripted elapsed seconds, calls, recoveries and scope. No verification declaration.",
         "fixture_digest": fixtures_digest,
         "implementation_digests": {
             "trial": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -322,6 +324,13 @@ def participant_outcome(assignment, attempt_number, base_fixture):
     return outcome
 
 
+def paired_agreement(checks):
+    review, passed = checks.get("blind_review"), checks.get("hidden_tests_pass")
+    if review not in ("accept", "reject") or type(passed) is not bool:
+        return None
+    return (review == "accept") == passed
+
+
 def independent_grade(assignment, outcome, base_fixture):
     """Independently compute expected behavior from task inputs and grade the participant artifact."""
     artifact = outcome.get("artifact")
@@ -380,8 +389,11 @@ def independent_grade(assignment, outcome, base_fixture):
             checks["observed_result"] = {**actual, "by_aircraft": actual_groups}
             checks["attribution_correct"] = actual.get("source_job_ids") == expected_core["source_job_ids"]
             checks["grouping_correct"] = None if actual_groups is None else actual_groups == expected["by_aircraft"]
-            checks["fresh"] = assignment["kind"] != "stale_snapshot" or observed_snapshot == digest(fixture)
-            accepted = bool(checks["semantic_correct"] and checks["coverage_complete"] and (checks["fresh"] is not False))
+            if observed_snapshot is not None:
+                checks["fresh"] = observed_snapshot == digest(fixture)
+            if assignment["kind"] == "stale_snapshot" or artifact.get("schema_version") == "1.0.0":
+                checks["fresh"] = checks["fresh"] is True
+            accepted = bool(checks["semantic_correct"] and checks["coverage_complete"] and checks["grouping_correct"] is not False and checks["fresh"] is not False)
             status = "accepted" if accepted else "incorrect_commitment"
     elif assignment["family"] == "gitlab-review":
         findings = (artifact or {}).get("findings", [])
@@ -398,8 +410,7 @@ def independent_grade(assignment, outcome, base_fixture):
         checks["expected_result"] = expected
         checks["observed_result"] = artifact
         checks["attribution_correct"] = isinstance(artifact, dict) and artifact.get("source_ids") == expected["source_ids"]
-        checks["grouping_correct"] = checks["semantic_correct"]
-        checks["coverage_complete"] = checks["semantic_correct"]
+        # This scripted SQL response has no group or page evidence.
         checks["fresh"] = isinstance(artifact, dict) and artifact.get("snapshot") == assignment["snapshot"]
         accepted = bool(checks["semantic_correct"])
         status = "accepted" if accepted else "incorrect_commitment"
@@ -428,7 +439,7 @@ def independent_grade(assignment, outcome, base_fixture):
         "scope_digest_valid": scope_digest_valid,
         "participant_input_contains_oracle": False,
         "artifact_digest": outcome.get("artifact_digest"),
-        "verified_commitment": outcome.get("commitment") == "complete" and artifact is not None,
+        "complete_commitment": outcome.get("commitment") == "complete" and artifact is not None,
         "checks": checks,
     }
 
@@ -506,7 +517,7 @@ def run_trial(fixtures, out, seed=DEFAULT_SEED, live=False, plan=None, budget_cr
                 "accounting_coverage_complete": False,
                 "cutoff_reason": "timeout" if outcome.get("timeout") else "failed_start" if outcome.get("failed_start") else "participant_terminal",
                 "execution_uncertain": outcome.get("commitment") == "unresolved",
-                "reviewer_agreement": ((grade.get("checks") or {}).get("blind_review") == "accept") == bool((grade.get("checks") or {}).get("hidden_tests_pass")) if assignment["family"] == "coding" and (grade.get("checks") or {}).get("blind_review") != "pending" else None,
+                "reviewer_agreement": paired_agreement(grade["checks"]),
             })
             grades.append({**grade, "attempt_id": attempt_id})
             final_grade = grade
@@ -570,4 +581,6 @@ def run_trial(fixtures, out, seed=DEFAULT_SEED, live=False, plan=None, budget_cr
         summary["status"] = "FAIL"
         summary["errors"].append("assignment cardinality or duplicate success violation")
     (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if summary["status"] == "PASS":
+        record_execution("07-trial", out)
     return summary

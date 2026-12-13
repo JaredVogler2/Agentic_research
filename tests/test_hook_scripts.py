@@ -82,3 +82,23 @@ def test_sql_guard_scans_sql_script_from_shell(tmp_path):
 def test_sql_guard_ignores_non_db_shell(tmp_path):
     r = run("sql_guard.py", "execute_bash", {"command": "ls -la"}, tmp_path)
     assert r.returncode == 0
+
+
+def test_sql_guard_proxy_selector_and_nested_call(tmp_path):
+    config = json.loads((SCRIPTS.parent / "sql-write-guard.json").read_text())
+    guards = {item["matcher"]: item["action"]["command"] for item in config["hooks"]
+              if item["trigger"] == "PreToolUse"}
+    assert guards["@bounded"] == guards["@teradata"] == guards["@sqlserver"]
+    assert guards["@bounded"].endswith("sql_guard.py")
+    for name in ("mcp_bounded_teradata__base_readquery", "mcp_bounded_sqlserver__read"):
+        assert run("sql_guard.py", name, {"sql": "DROP TABLE x"}, tmp_path).returncode == 2
+        assert run("sql_guard.py", name, {"sql": "SELECT 1"}, tmp_path).returncode == 0
+    request = {"tool": "sqlserver__read", "arguments": {"sql": "DELETE FROM x"}}
+    assert run("sql_guard.py", "mcp_bounded_describe_sqlserver", request, tmp_path).returncode == 2
+    assert run("sql_guard.py", "mcp_bounded_gitlab__get_issue",
+               {"title": "merge update"}, tmp_path).returncode == 0
+
+
+def test_sql_guard_mcp_command_is_not_shell(tmp_path):
+    for name in ("mcp_sqlserver_read", "mcp_bounded_sqlserver__read"):
+        assert run("sql_guard.py", name, {"command": "DROP TABLE x"}, tmp_path).returncode == 2

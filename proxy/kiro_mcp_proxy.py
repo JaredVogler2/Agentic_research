@@ -70,34 +70,48 @@ def log(msg):
 def append_private_jsonl(path, line):
     path = os.path.abspath(path)
     parent = os.path.dirname(path) or "."
-    parent_stat = os.stat(parent, follow_symlinks=False)
-    if not stat.S_ISDIR(parent_stat.st_mode):
-        raise OSError("telemetry parent is not a directory")
-    if os.name == "posix":
-        if parent_stat.st_uid != os.getuid():
-            raise OSError("telemetry parent is not owned by current user")
-        if stat.S_IMODE(parent_stat.st_mode) & 0o077:
-            raise OSError("telemetry parent must be private (0700 or stricter)")
-    try:
-        existing = os.lstat(path)
-    except FileNotFoundError:
-        existing = None
-    if existing is not None:
-        if stat.S_ISLNK(existing.st_mode) or not stat.S_ISREG(existing.st_mode):
-            raise OSError("telemetry path must be a regular non-symlink file")
-        if os.name == "posix" and existing.st_uid != os.getuid():
-            raise OSError("telemetry file is not owned by current user")
-    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
-    if hasattr(os, "O_NOFOLLOW"):
-        flags |= os.O_NOFOLLOW
-    descriptor = os.open(path, flags, 0o600)
+    parent_fd = None
     try:
         if os.name == "posix":
-            os.fchmod(descriptor, 0o600)
-        with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as fh:
-            fh.write(line + "\n")
+            if not hasattr(os, "O_NOFOLLOW"):
+                raise OSError("telemetry requires no-follow file opens")
+            parent_fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            parent_stat = os.fstat(parent_fd)
+            if parent_stat.st_uid != os.getuid():
+                raise OSError("telemetry parent is not owned by current user")
+            if stat.S_IMODE(parent_stat.st_mode) & 0o077:
+                raise OSError("telemetry parent must be private (0700 or stricter)")
+            # Pin writes to the directory we checked, even if its pathname moves.
+            path = os.path.basename(path)
+        elif not stat.S_ISDIR(os.stat(parent, follow_symlinks=False).st_mode):
+            raise OSError("telemetry parent is not a directory")
+        try:
+            existing = os.stat(path, dir_fd=parent_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            existing = None
+        if existing is not None and not stat.S_ISREG(existing.st_mode):
+            raise OSError("telemetry path must be a regular non-symlink file")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        if os.name == "posix":
+            flags |= os.O_NOFOLLOW | os.O_NONBLOCK
+        descriptor = os.open(path, flags, 0o600, dir_fd=parent_fd)
+        try:
+            opened = os.fstat(descriptor)
+            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                raise OSError("telemetry requires a regular file with one link")
+            if existing is not None and not os.path.samestat(existing, opened):
+                raise OSError("telemetry file changed while opening")
+            if os.name == "posix":
+                if opened.st_uid != os.getuid():
+                    raise OSError("telemetry file is not owned by current user")
+                os.fchmod(descriptor, 0o600)
+            with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as fh:
+                fh.write(line + "\n")
+        finally:
+            os.close(descriptor)
     finally:
-        os.close(descriptor)
+        if parent_fd is not None:
+            os.close(parent_fd)
 
 
 # ---------------------------------------------------------------- config
@@ -679,28 +693,40 @@ class Proxy(object):
     def response_observation(self, result, policy):
         observed = {"source_reported_total": None, "fetched_rows": None, "fetched_text_characters": None,
                     "terminal_evidence": False, "continuation_present": None}
-        for block in result.get("content") or []:
-            if not isinstance(block, dict) or block.get("type") != "text" or not isinstance(block.get("text"), str):
-                continue
-            text = block["text"]
-            observed["fetched_text_characters"] = len(text)
+        texts = [block["text"] for block in result.get("content") or []
+                 if isinstance(block, dict) and block.get("type") == "text"
+                 and isinstance(block.get("text"), str)]
+        if texts:
+            observed["fetched_text_characters"] = sum(map(len, texts))
+        if len(texts) > 1:
+            return observed
+        data = result.get("structuredContent")
+        if texts:
             try:
-                data = json.loads(text)
+                parsed = json.loads(texts[0])
             except ValueError:
-                continue
-            rows, _ = find_rows(data, policy.get("row_keys") or DEFAULT_POLICY["row_keys"])
-            if rows is not None:
-                observed["fetched_rows"] = len(rows)
-            if isinstance(data, dict) and isinstance(data.get("total"), int):
-                observed["source_reported_total"] = data["total"]
-            if isinstance(data, dict):
-                if "next_cursor" in data:
-                    observed["continuation_present"] = data.get("next_cursor") is not None
-                    observed["terminal_evidence"] = data.get("next_cursor") is None
-                elif "has_more" in data and isinstance(data.get("has_more"), bool):
-                    observed["continuation_present"] = data["has_more"]
-                    observed["terminal_evidence"] = not data["has_more"]
-            break
+                return observed
+            if data is not None and json.dumps(data, sort_keys=True) != json.dumps(parsed, sort_keys=True):
+                return observed
+            data = parsed
+        rows, _ = find_rows(data, policy.get("row_keys") or DEFAULT_POLICY["row_keys"])
+        if rows is not None:
+            observed["fetched_rows"] = len(rows)
+        if not isinstance(data, dict):
+            return observed
+        total = data.get("total")
+        if type(total) is int and total >= 0:
+            observed["source_reported_total"] = total
+        markers = []
+        if "next_cursor" in data:
+            markers.append(data["next_cursor"] is not None)
+        if "has_more" in data:
+            if type(data["has_more"]) is not bool:
+                return observed
+            markers.append(data["has_more"])
+        if markers:
+            observed["continuation_present"] = any(markers)
+            observed["terminal_evidence"] = not any(markers)
         return observed
 
     def call_tool(self, name, args):
@@ -740,7 +766,15 @@ class Proxy(object):
         effective_key = next((key for key in page_keys if key in sent), None)
         requested_size = original_args.get(requested_key) if requested_key else None
         effective_size = sent.get(effective_key) if effective_key else None
-        if requested_key is None and effective_key is not None:
+        # Inputs are untrusted. Never export arbitrary argument content in
+        # fields designated for scalar page sizes.
+        if type(requested_size) not in (int, float):
+            requested_size = None
+        if type(effective_size) not in (int, float):
+            effective_size = None
+        if requested_key is not None and requested_size is None:
+            clamp_state = "non_numeric"
+        elif requested_key is None and effective_key is not None:
             clamp_state = "omitted_injected"
         elif requested_size != effective_size:
             clamp_state = "clamped"
@@ -765,17 +799,33 @@ class Proxy(object):
         if res.get("isError") is True and outcome == "success":
             outcome = "tool_error"
         bounded, raw, ret, trunc = bound_result(res, pol)
+        if tool.get("outputSchema") and not describe and bounded != res and outcome == "success":
+            # Never present a redacted or truncated value as a successful
+            # projection under the upstream tool's advertised schema.
+            message = "Proxy policy changed a schema-bound result. Request a smaller authorized projection."
+            bounded = {"isError": True, "content": [{"type": "text", "text": message}]}
+            outcome, ret = "projection_error", len(message)
         self.record(name, raw, ret, trunc)
         coverage = "unknown"
         coverage_reason = "source did not provide terminal cursor/has_more evidence"
-        if observation["terminal_evidence"]:
-            if observation["source_reported_total"] is None or observation["fetched_rows"] is None or observation["fetched_rows"] >= observation["source_reported_total"]:
-                coverage, coverage_reason = "complete", "source explicitly reported a terminal page"
-            else:
-                coverage, coverage_reason = "partial", "terminal marker conflicts with source-reported total"
+        # This describes one delivered response. A task spanning several
+        # pages needs a separate cursor and snapshot ledger.
+        total = observation["source_reported_total"]
+        fetched = observation["fetched_rows"]
+        if outcome != "success":
+            coverage_reason = "tool call failed or its projection could not be delivered"
+        elif bounded != res:
+            coverage, coverage_reason = "partial", "proxy changed the fetched response"
         elif observation["continuation_present"] is True:
             coverage, coverage_reason = "partial", "source reported a continuation"
-        elif observation["source_reported_total"] is not None and observation["fetched_rows"] is not None and observation["fetched_rows"] < observation["source_reported_total"]:
+        elif observation["terminal_evidence"]:
+            if total is None or fetched is None:
+                coverage_reason = "terminal page lacks a valid total or row array"
+            elif fetched != total:
+                coverage, coverage_reason = "partial", "terminal marker conflicts with source-reported total"
+            else:
+                coverage, coverage_reason = "complete", "terminal response row count matches source-reported total"
+        elif total is not None and fetched is not None and fetched < total:
             coverage, coverage_reason = "partial", "returned rows are fewer than source-reported total without terminal evidence"
         self.emit_event({"event": "completed", "call_id": call_id, "tool": name, "public_tool": public_name,
                          "upstream": upstream, "upstream_tool": tool["name"], "purpose": purpose,
@@ -865,9 +915,9 @@ def main(argv=None):
     ap.add_argument("--config", default=os.environ.get("KIRO_MCP_PROXY_CONFIG"),
                     help="path to proxy config JSON (or env KIRO_MCP_PROXY_CONFIG)")
     ap.add_argument("--stats-file", default=os.environ.get("KIRO_MCP_PROXY_STATS"),
-                    help="append per-call JSONL stats (raw_chars, returned_chars, truncated)")
+                    help="append JSONL stats in an existing private directory (POSIX 0700)")
     ap.add_argument("--events-file", default=os.environ.get("KIRO_MCP_PROXY_EVENTS"),
-                    help="append opt-in issued/completed experiment telemetry as JSONL")
+                    help="append JSONL experiment events in an existing private directory (POSIX 0700)")
     ap.add_argument("--version", action="version", version="kiro-mcp-proxy " + VERSION)
     args = ap.parse_args(argv)
     if not args.config:

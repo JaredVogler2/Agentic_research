@@ -25,7 +25,7 @@ Research and ready-to-adopt configuration for using [Kiro](https://kiro.dev) and
 | `benchmark/artifacts/` | Reproducible synthetic experiment output, receipt stream, and Kiro configuration manifest |
 | `docs/notes/` | Working state and large outputs for agents (plan, findings), no secrets or row-level data |
 | `.kiro/steering/` | product, tech, structure, security, MCP usage, context hygiene (always), SQL conventions and SQL gotchas (`*.sql`), GitLab gotchas (GitLab CI files), GitLab workflow (auto) |
-| `.kiro/hooks/` | SQL write guard (MCP and shell), secret and sensitive path guard, validate on save, SQL review, docs sync, context reload, manual post-change review, plus `scripts/` |
+| `.kiro/hooks/` | SQL write guard (MCP and shell), secret and sensitive path guard, validate on save, SQL review, docs sync, context reload, post-change review template (Manual is listed but cannot be run from CLI V3 /hooks), plus `scripts/` |
 | `.kiro/agents/` | `gitlab-agent`, `teradata-analyst`, `sqlserver-analyst`, `reviewer` (read-only) |
 | `.kiro/skills/` | `gitlab-mr-review`, `teradata-query-optimization`, `sqlserver-query-tuning`, `mcp-server-onboarding` |
 | `.kiro/settings/mcp.proxy.example.json` | Example `bounded` server that launches the proxy, disabled |
@@ -43,6 +43,6 @@ Research and ready-to-adopt configuration for using [Kiro](https://kiro.dev) and
 
 - Hook files use the current `.kiro/hooks/*.json` format, not the older `.kiro.hook` extension.
 - The two PDF files in the repository root are reference sources for [the harness and context engineering note](docs/research/agent-harness-context-engineering.md). The Jev PDF is an independent synthesis, not affiliated with TypeSafe, and its cost figures are illustrative. Leave them in place.
-- The hook scripts block with exit code 2. The [hook actions docs](https://kiro.dev/docs/hooks/actions/) confirm that any non-zero exit blocks a PreToolUse call and sends stderr to the agent. See the [verification log](docs/research/kiro-verification-log.md) for what is still unverified.
+- The hook scripts block with exit code 2. The [hook actions docs](https://kiro.dev/docs/hooks/actions/) specify that exit 2 blocks PreToolUse on CLI V3. Other nonzero exits may only warn there. IDE blocks on any nonzero exit. See the [verification log](docs/research/kiro-verification-log.md) for what is still unverified.
 - Kiro expands `${VAR}` in MCP `env` and `headers` only for variable names listed in the IDE setting `Mcp Approved Env Vars`. `${VAR}` in `url` is not documented, so the GitLab host in `.kiro/settings/mcp.json` stays a literal placeholder (`gitlab.example.com`) that you edit.
 - Create `dab-config.json` locally for SQL Server (it is git-ignored). Check the Data API builder flags for your version.

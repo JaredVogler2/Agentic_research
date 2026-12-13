@@ -179,6 +179,10 @@ def build_manifest(root):
             if server not in known_non_example_servers:
                 add_finding(findings, "error", "unknown-permission-prefix", "Agent permission references an MCP server absent from checked settings: %s" % server, [path])
 
+    # A protective hook may be installed before the optional example proxy.
+    # This is a static declaration check, never evidence of enforcement.
+    guard_script = ".kiro/hooks/scripts/sql_guard.py"
+    has_proxy_guard = False
     hook_matchers = {}
     for path, doc in json_docs.items():
         if "/hooks/" not in path or not isinstance(doc, dict):
@@ -190,18 +194,29 @@ def build_manifest(root):
                 matchers.append(matcher)
                 if matcher.startswith("@"):
                     server = matcher[1:].split("/", 1)[0]
-                    if server not in known_non_example_servers:
+                    protective = (
+                        path == ".kiro/hooks/sql-write-guard.json" and doc.get("version") == "v1"
+                        and matcher == "@bounded" and hook.get("enabled", True) is True
+                        and hook.get("trigger") == "PreToolUse"
+                        and hook.get("action") == {"type": "command", "command": "python3 " + guard_script}
+                        and (root / guard_script).is_file()
+                    )
+                    has_proxy_guard |= protective
+                    if protective and server in proxy_server_names and server not in known_non_example_servers:
+                        add_finding(findings, "warning", "example-only-guard",
+                                    "SQL guard targets the example-only bounded proxy. Confirm the deployed server name and hook.",
+                                    [path])
+                    elif server not in known_non_example_servers:
                         add_finding(findings, "error", "unknown-hook-server", "Hook matcher references an MCP server absent from checked settings: %s" % server, [path])
         hook_matchers[path] = sorted(matchers)
 
     sql_upstreams = sorted(example_proxy_upstreams & {"teradata", "sqlserver"})
-    all_matchers = {m for values in hook_matchers.values() for m in values}
-    if sql_upstreams and "bounded" in proxy_server_names and not any(m == "@bounded" or m.startswith("@bounded/") for m in all_matchers):
+    if sql_upstreams and "bounded" in (proxy_server_names | enabled_servers) and not has_proxy_guard:
         add_finding(
             findings,
             "warning",
             "proxied-sql-hook-gap",
-            "The example proxy policy can expose SQL upstreams, but no SQL guard matcher covers @bounded. Add it before enabling proxied SQL.",
+            "The example proxy policy can expose SQL upstreams, but no enabled server-wide SQL guard was recognized for @bounded. Add it before enabling proxied SQL.",
             [".kiro/hooks/sql-write-guard.json", ".kiro/settings/mcp.proxy.example.json", "proxy/proxy.example.json"],
         )
 
