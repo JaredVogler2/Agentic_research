@@ -1,6 +1,7 @@
 # Docs index
 
 - [Kiro evidence lab](research/kiro-evidence-lab/README.md), LaTeX study, reproducible follow-up tests and 15 implementation prompts
+- [Kiro evidence lab results, run lab-002](research/kiro-evidence-lab/results/lab-002/report.md), offline Stages 00 to 14 with decisions, paired pilot tables and limitations
 - [Independent review, research and offline trials](research/independent-review/README.md)
 - [Kiro validation prompt series](research/kiro-validation-prompts/README.md), a staged build and test project for [When can a coding agent stop reading?](research/when-can-a-coding-agent-stop-reading.md)
 - [Agent implementation guide](agent-implementation-guide.md), per-component guide for adopting this setup into another Kiro configuration

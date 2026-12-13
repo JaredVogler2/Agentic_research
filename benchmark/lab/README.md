@@ -1,6 +1,6 @@
 # benchmark.lab
 
-Offline implementation of the [Kiro evidence lab](../../docs/research/kiro-evidence-lab/README.md) stages. Runtime code is standard-library Python 3.11+. The paper's measured sources in `benchmark/evidence/` and `tests/review/` are never edited from here, so the published `paper.json` digests stay valid.
+Offline implementation of the [Kiro evidence lab](../../docs/research/kiro-evidence-lab/README.md) stages. Runtime code is standard-library Python 3.11+. The lab does not edit the paper's measured sources in `benchmark/evidence/` and `tests/review/`, with one exception the contract required: Stage 14 added `--lab-run-root` to `benchmark/evidence/__main__.py`. `paper.json` is unchanged. Its byte-for-byte comparison now runs in a clean checkout at paper revision b8a67ac, and a separate test checks that the current CLI reproduces every score (see `tests/test_evidence_paper.py` and REPRODUCE.md).
 
 ## Layout
 
@@ -10,8 +10,24 @@ Offline implementation of the [Kiro evidence lab](../../docs/research/kiro-evide
 | `summary.py` | Strict reader and writer for `summary.schema.json` plus lab rules for counts, missing reasons and paths |
 | `runroot.py` | Private run roots, anchored atomic writes, bundle listing, journal and completion records |
 | `stage.py` | Shared execution: clean measured code, upstream verification, attempt journal, resume and the zero-budget dispatch guard |
-| `registry.py` | Explicit command registry. Plans are data and are never imported or executed |
-| `bootstrap.py` | Stage 00 |
+| `registry.py` | Explicit command registry and fixed MCP handlers. Plans are data and are never imported or executed |
+| `mcp.py` | Local stdio MCP server with fixed handlers and a client that counts the bytes of every line |
+| `bootstrap.py` | Stage 00: paper replay, pins and refusal controls |
+| `families.py`, `oracle.py`, `candidates.py` | Stage 01: synthetic families, typed oracles, field-level grader, mutants and view adapter |
+| `synthesis.py` | Stage 02: exhaustive sufficient-field synthesis over direct and proxied MCP |
+| `expansion.py` | Stage 03: premise-checked conditional expansion with handles |
+| `freshness.py` | Stage 04: membership, size-gate and cost-aware reuse against revision refresh |
+| `acp.py`, `acp_demo.py`, `scripted_agent.py` | Stage 05: ACP v1 client, reducer, receipt verifier, demo MCP server, scripted agent and gated live adapter |
+| `claims.py`, `claim_hook.py` | Stage 06: claim gate bound to fresh, complete, independently checked receipts |
+| `compaction.py`, `compaction_hooks.py` | Stage 07: obligation ledger and hash-chained checkpoints across compaction |
+| `routing.py` | Stage 08: tool-description catalog experiment and routing event reducer |
+| `delegation.py` | Stage 09: stop, expand or delegate decision ledger with revalidated review |
+| `specs.py`, `spec_fixture/` | Stage 10: EARS subset, obligation graph and interaction tests |
+| `context.py` | Stage 11: context inclusion and omission variants |
+| `handoff.py` | Stage 12: portable obligation packet and two scripted receivers |
+| `pilot.py`, `pilot_server.py`, `pilot_agent.py` | Stage 13: paired pilot runner with an append-only evidence log, blind grader, meter stop rules and a refusing live gate, plus its MCP server and scripted reader |
+| `analysis.py` | Stage 14: reconciliation of every stage at its recorded revision and the rebuilt conclusions |
+| `publish.py`, `release.py` | Public row schema, scanner, renderer and reader, plus the staged atomic release behind `python3 -m benchmark.evidence publish --lab-run-root` |
 
 ## Run roots and trusted records
 
@@ -31,6 +47,8 @@ A new run never copies an earlier run's scores. To build on an immutable earlier
 3. Recompute every score that the new run reports. A predecessor reference is provenance, not evidence for the new run.
 
 If a measured dependency changed, verification refuses and the affected stage and its descendants must run under a new run ID.
+
+To audit a finished run after later commits, use `python3 -m benchmark.lab verify --run-root RUN --recorded`. It checks each stage's measured files and repository inputs at the stage's recorded revision instead of the current tree. The Stage 14 publisher commit changed a Stage 00 measured file, so for `lab-002` the plain `verify` refuses Stage 00 and `--recorded` verifies all 15 stages. Merging or rebasing must keep every recorded revision in history. Use merge commits, never squash or rebase.
 
 ## Trust boundary
 
