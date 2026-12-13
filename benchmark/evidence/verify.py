@@ -240,10 +240,31 @@ def run_verify(fixtures, private_suite=None):
     except (OSError, ValueError, TypeError, KeyError, OverflowError, sqlite3.Error):
         held_out = {"status": "FAIL", "reason": "invalid private suite", "published": {"case_count": None, "passed": None}}
 
-    public_pass = all(record["verdict"]["passed"] for record in public)
-    mutants_rejected = all(not item["first_discriminating_case"]["verdict"]["passed"] for item in mutants)
+    public_pass = all(
+        record["verdict"]["grade"] == (
+            "structured_input_error" if record["case_id"].startswith("public-error-") else "complete_correct"
+        ) for record in public
+    )
+    # A missing result or a bad envelope provides no evidence of semantic sensitivity.
+    changed_summary = ["by_aircraft", "job_count", "source_job_ids", "total_actual_hours"]
+    fields = {
+        "wrong-source-attribution": ["source_job_ids"],
+        "stale-aircraft-breakdown": ["by_aircraft"],
+    }
+    discriminators = [item["first_discriminating_case"] for item in mutants]
+    for item, failure in zip(mutants, discriminators):
+        verdict = failure["verdict"]
+        item["detected_as_intended"] = (
+            verdict["grade"] == "incorrect_complete"
+            and verdict["differing_fields"] == fields.get(item["mutant"], changed_summary)
+            and all(v for k, v in verdict["metadata_checks"].items() if k != "receipt_externally_correlated")
+        )
+    mutants_rejected = all(item["detected_as_intended"] for item in mutants)
+    observations = public + controls + original_verdicts + discriminators + [recovery, mock_case]
     recovery_pass = recovery["verdict"]["passed"] and recovery["verdict"]["grade"] == "incomplete_requires_expansion"
-    controls_pass = all(record["verdict"]["passed"] for record in controls)
+    controls_pass = all(
+        record["verdict"]["grade"] == "complete_correct" for record in controls + original_verdicts + [mock_case]
+    )
     public_counts = Counter(record["verdict"]["grade"] for record in public)
     mutant_counts = Counter(item["first_discriminating_case"]["verdict"]["grade"] for item in mutants)
     status = "PASS" if public_pass and mutants_rejected and recovery_pass and controls_pass and mock_heldout["status"] == "PASS" and held_out["status"] in {"PASS", "NOT RUN"} else "FAIL"
@@ -274,8 +295,8 @@ def run_verify(fixtures, private_suite=None):
             "mutant_first_case_grades": dict(mutant_counts),
             "proper_recoveries": int(recovery_pass),
             "controls_total": len(controls),
-            "controls_passed": sum(record["verdict"]["passed"] for record in controls),
-            "missing_observations": 0,
+            "controls_passed": sum(record["verdict"]["grade"] == "complete_correct" for record in controls),
+            "missing_observations": sum(record["verdict"]["grade"] == "unavailable" for record in observations),
             "held_out_not_run": int(held_out["status"] == "NOT RUN"),
         },
         "private_suite_format": {

@@ -184,6 +184,24 @@ class LocalCandidate:
             "receipt": self._receipt(),
         }
 
+    def _filters(self, arguments):
+        fields = ("aircraft_id", "start_date", "end_date")
+        if set(arguments).difference(fields):
+            raise OracleInputError("invalid-arguments", "unexpected summary filters")
+        filters = {name: arguments.get(name) for name in fields}
+        aircraft = filters["aircraft_id"]
+        if aircraft is not None and not any(row["aircraft_id"] == aircraft for row in self.fixture["aircraft"]):
+            raise OracleInputError("unknown-aircraft", "unknown aircraft")
+        for name in ("start_date", "end_date"):
+            if filters[name] is not None:
+                try:
+                    filters[name] = dt.date.fromisoformat(filters[name]).isoformat()
+                except (TypeError, ValueError):
+                    raise OracleInputError("invalid-date", "invalid date filter")
+        if (filters["start_date"] or "") > (filters["end_date"] or "9999-12-31"):
+            raise OracleInputError("invalid-range", "reversed date filters")
+        return filters
+
     def call(self, tool, arguments):
         arguments = dict(arguments or {})
         try:
@@ -192,7 +210,7 @@ class LocalCandidate:
                     raise OracleInputError("invalid-arguments", "expected empty arguments")
                 content = {"aircraft": sorted(self.fixture["aircraft"], key=lambda row: row["aircraft_id"])}
             elif tool == "get_demo_job":
-                if set(arguments) != {"job_id"}:
+                if set(arguments) != {"job_id"} or not isinstance(arguments.get("job_id"), str):
                     raise OracleInputError("invalid-arguments", "job_id required")
                 rows = [row for row in self.fixture["jobs"] if row["job_id"] == arguments["job_id"]]
                 if not rows:
@@ -202,11 +220,7 @@ class LocalCandidate:
                     "discovery_link_meaning": "job where rework was discovered; not root cause",
                 }
             elif tool == "get_demo_rework_summary":
-                oracle = SQLiteOracle(self.fixture)
-                try:
-                    normalized = oracle.normalize_summary_arguments(arguments)
-                finally:
-                    oracle.close()
+                normalized = self._filters(arguments)
                 selected = []
                 for row in self.fixture["jobs"]:
                     qualifies = row["charge_code"] == "CC4" if self.predicate == "cc4" else row["planned_hours"] == 0

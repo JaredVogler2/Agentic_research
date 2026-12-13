@@ -238,3 +238,34 @@ def test_private_suite_binding_and_recovery_accounting(tmp_path):
     path.write_text(json.dumps(suite))
     with pytest.raises(ValueError, match="generator_version"):
         run_private_suite(path, data, [])
+
+
+def test_candidate_does_not_use_evaluator_normalization(monkeypatch):
+    def shared(*args):
+        pytest.fail("the candidate invoked the evaluator's normalizer")
+    monkeypatch.setattr(SQLiteOracle, "normalize_summary_arguments", shared)
+    candidate = LocalCandidate(dataset())
+    assert candidate.call(TOOL, WEEK)["status"] == "complete"
+    assert candidate.call(TOOL, {"start_date": "2026-02-30"})["error"]["code"] == "invalid-date"
+    assert candidate.call(TOOL, {"aircraft_id": "missing"})["error"]["code"] == "unknown-aircraft"
+
+
+def test_missing_observation_does_not_count_as_mutant_detection(monkeypatch):
+    from benchmark.evidence.verify import run_verify
+
+    fixtures = Path(".kiro-validation/sources/ACP_test/reference")
+    if not fixtures.exists():
+        pytest.skip("materialize the pinned Stage 00 inputs for sensitivity tests")
+    call = LocalCandidate.call
+
+    def observation(candidate, tool, args):
+        if candidate.predicate == "planned_zero" and any(
+            j["charge_code"] == "CC4" and j["planned_hours"] != 0 for j in candidate.fixture["jobs"]
+        ):
+            return None
+        return call(candidate, tool, args)
+
+    monkeypatch.setattr(LocalCandidate, "call", observation)
+    result = run_verify(fixtures)
+    assert result["status"] == "FAIL"
+    assert result["counts"]["missing_observations"] == 1
