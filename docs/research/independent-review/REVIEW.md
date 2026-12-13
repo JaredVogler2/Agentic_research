@@ -89,3 +89,5 @@ Line numbers refer to the reviewed head. Kiro references in this section were re
 
 
 The scripted canary correlation fix is 560268c, the bounded SQL matcher and argument check f472ee5. No live ACP implementation is claimed. The active configuration audit and source dates are expanded in [Research](RESEARCH.md).
+
+**Budget archive after review.** The original budget artifacts remain frozen. Running the archived verifier against this branch also reports configuration and manifest drift because the SQL hook and hook documentation changed. Use the pinned checkout for historical verification. Re-running the experiment on the new configuration would be a different provenance record. The progressive selector at `benchmark/evidence_budget.py:360-374` directly uses both supplied predicate fields. This measures disclosure with a known query.

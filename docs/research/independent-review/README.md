@@ -53,3 +53,35 @@ git diff --name-only -z acbec55 HEAD | xargs -0 python3 .kiro/hooks/scripts/vali
 ~~~
 
 The private index lives outside the run directory. Reproduce on the same checkout with trusted execution. Published reports omit local paths and sensitive payloads. The separately pinned budget experiment has its own [archival recipe](CITATIONS.md).
+
+## Recompute both preregistered comparisons
+
+Use the same branch, environment and completed run as above. This explicit publisher option runs the public test evaluator in a separate process. It writes only synthetic aggregate counts and labels. It never calls a provider.
+
+~~~sh
+python3 -m benchmark.evidence publish --report-dir "$RUN/08-report" --fixtures "$FIXTURES" --trial-dir "$RUN/07-trial" --run-root "$RUN" --out docs/research/validation-results --comparison-out docs/research/independent-review
+git diff --exit-code -- docs/research/validation-results docs/research/independent-review/comparison.json
+~~~
+
+### Use the checks from Kiro or another agent
+
+For A, run the standard-library command from CI or a Kiro spec verification task. The team owning the MCP server supplies deterministic observations and independent oracle answers in the same order. Use authorized local fixtures. Keep evidence on the evaluator side. Compare exactly what the calling policy observes. Never silently strip IDs or revision fields.
+
+~~~sh
+printf '%s\n' '[{"view":{"total":1},"answer":["A"]},{"view":{"total":1},"answer":["B"]}]' | python3 -m benchmark.evidence.view_audit
+~~~
+
+This negative example exits 1 with witness indices 0 and 1. Exit 0 means no witness in the supplied set. Exit 2 means invalid data. The command expects JSON arrays and does not generate domain-specific observations. See `tests/review/warehouse.py` for a small finite generator.
+
+For B, call the Python helper inside a trusted MCP summary server before returning a cached answer. Example with a previously excluded item becoming ready follows.
+
+~~~python
+from benchmark.evidence.membership import Binding, Delta, check
+a, b = Binding("principal-query-v1", "r1"), Binding("principal-query-v1", "r2")
+changes = (({"id":"A", "ready":False}, {"id":"A", "ready":True}),)
+feed = Delta(a, b, changes, complete=True)
+decision = check(a, b, feed, lambda row: row["id"] if row["ready"] else None)
+assert not decision.reuse
+~~~
+
+Derive scope server-side from the authenticated principal, authorization revision, dataset, normalized query and answer contract. Always authorize the current request. Supply every answer-relevant value, including grouping and attribution, in the contribution. Require a complete source-owned change stream and immutable snapshot identities. Never accept model assertions of completeness. If these guarantees are missing, refresh the authorized summary. The helper operates on order-independent row contributions. It cannot validate joins, detect a lying feed or issue an execution receipt. It is experimental and off by default.
