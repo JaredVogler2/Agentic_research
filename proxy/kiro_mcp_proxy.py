@@ -679,28 +679,40 @@ class Proxy(object):
     def response_observation(self, result, policy):
         observed = {"source_reported_total": None, "fetched_rows": None, "fetched_text_characters": None,
                     "terminal_evidence": False, "continuation_present": None}
-        for block in result.get("content") or []:
-            if not isinstance(block, dict) or block.get("type") != "text" or not isinstance(block.get("text"), str):
-                continue
-            text = block["text"]
-            observed["fetched_text_characters"] = len(text)
+        texts = [block["text"] for block in result.get("content") or []
+                 if isinstance(block, dict) and block.get("type") == "text"
+                 and isinstance(block.get("text"), str)]
+        if texts:
+            observed["fetched_text_characters"] = sum(map(len, texts))
+        if len(texts) > 1:
+            return observed
+        data = result.get("structuredContent")
+        if texts:
             try:
-                data = json.loads(text)
+                parsed = json.loads(texts[0])
             except ValueError:
-                continue
-            rows, _ = find_rows(data, policy.get("row_keys") or DEFAULT_POLICY["row_keys"])
-            if rows is not None:
-                observed["fetched_rows"] = len(rows)
-            if isinstance(data, dict) and isinstance(data.get("total"), int):
-                observed["source_reported_total"] = data["total"]
-            if isinstance(data, dict):
-                if "next_cursor" in data:
-                    observed["continuation_present"] = data.get("next_cursor") is not None
-                    observed["terminal_evidence"] = data.get("next_cursor") is None
-                elif "has_more" in data and isinstance(data.get("has_more"), bool):
-                    observed["continuation_present"] = data["has_more"]
-                    observed["terminal_evidence"] = not data["has_more"]
-            break
+                return observed
+            if data is not None and json.dumps(data, sort_keys=True) != json.dumps(parsed, sort_keys=True):
+                return observed
+            data = parsed
+        rows, _ = find_rows(data, policy.get("row_keys") or DEFAULT_POLICY["row_keys"])
+        if rows is not None:
+            observed["fetched_rows"] = len(rows)
+        if not isinstance(data, dict):
+            return observed
+        total = data.get("total")
+        if type(total) is int and total >= 0:
+            observed["source_reported_total"] = total
+        markers = []
+        if "next_cursor" in data:
+            markers.append(data["next_cursor"] is not None)
+        if "has_more" in data:
+            if type(data["has_more"]) is not bool:
+                return observed
+            markers.append(data["has_more"])
+        if markers:
+            observed["continuation_present"] = any(markers)
+            observed["terminal_evidence"] = not any(markers)
         return observed
 
     def call_tool(self, name, args):
@@ -740,7 +752,15 @@ class Proxy(object):
         effective_key = next((key for key in page_keys if key in sent), None)
         requested_size = original_args.get(requested_key) if requested_key else None
         effective_size = sent.get(effective_key) if effective_key else None
-        if requested_key is None and effective_key is not None:
+        # Inputs are untrusted. Never export arbitrary argument content in
+        # fields designated for scalar page sizes.
+        if type(requested_size) not in (int, float):
+            requested_size = None
+        if type(effective_size) not in (int, float):
+            effective_size = None
+        if requested_key is not None and requested_size is None:
+            clamp_state = "non_numeric"
+        elif requested_key is None and effective_key is not None:
             clamp_state = "omitted_injected"
         elif requested_size != effective_size:
             clamp_state = "clamped"
@@ -774,14 +794,24 @@ class Proxy(object):
         self.record(name, raw, ret, trunc)
         coverage = "unknown"
         coverage_reason = "source did not provide terminal cursor/has_more evidence"
-        if observation["terminal_evidence"]:
-            if observation["source_reported_total"] is None or observation["fetched_rows"] is None or observation["fetched_rows"] >= observation["source_reported_total"]:
-                coverage, coverage_reason = "complete", "source explicitly reported a terminal page"
-            else:
-                coverage, coverage_reason = "partial", "terminal marker conflicts with source-reported total"
+        # This describes one delivered response. A task spanning several
+        # pages needs a separate cursor and snapshot ledger.
+        total = observation["source_reported_total"]
+        fetched = observation["fetched_rows"]
+        if outcome != "success":
+            coverage_reason = "tool call failed or its projection could not be delivered"
+        elif bounded != res:
+            coverage, coverage_reason = "partial", "proxy changed the fetched response"
         elif observation["continuation_present"] is True:
             coverage, coverage_reason = "partial", "source reported a continuation"
-        elif observation["source_reported_total"] is not None and observation["fetched_rows"] is not None and observation["fetched_rows"] < observation["source_reported_total"]:
+        elif observation["terminal_evidence"]:
+            if total is None or fetched is None:
+                coverage_reason = "terminal page lacks a valid total or row array"
+            elif fetched != total:
+                coverage, coverage_reason = "partial", "terminal marker conflicts with source-reported total"
+            else:
+                coverage, coverage_reason = "complete", "terminal response row count matches source-reported total"
+        elif total is not None and fetched is not None and fetched < total:
             coverage, coverage_reason = "partial", "returned rows are fewer than source-reported total without terminal evidence"
         self.emit_event({"event": "completed", "call_id": call_id, "tool": name, "public_tool": public_name,
                          "upstream": upstream, "upstream_tool": tool["name"], "purpose": purpose,
