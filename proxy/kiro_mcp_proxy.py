@@ -765,6 +765,12 @@ class Proxy(object):
         if res.get("isError") is True and outcome == "success":
             outcome = "tool_error"
         bounded, raw, ret, trunc = bound_result(res, pol)
+        if tool.get("outputSchema") and not describe and bounded != res and outcome == "success":
+            # Never present a redacted or truncated value as a successful
+            # projection under the upstream tool's advertised schema.
+            message = "Proxy policy changed a schema-bound result. Request a smaller authorized projection."
+            bounded = {"isError": True, "content": [{"type": "text", "text": message}]}
+            outcome, ret = "projection_error", len(message)
         self.record(name, raw, ret, trunc)
         coverage = "unknown"
         coverage_reason = "source did not provide terminal cursor/has_more evidence"

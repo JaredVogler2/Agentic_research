@@ -4,6 +4,7 @@ import copy
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -97,6 +98,10 @@ def compute_answer(fixture, query):
 
 
 def validate_schema(envelope, schema=OUTPUT_SCHEMA):
+    # This fixture supports exactly the advertised V1 schema. Refuse drift
+    # instead of treating unknown schema constraints as satisfied.
+    if schema != OUTPUT_SCHEMA:
+        return ["unsupported discovered output schema"]
     errors = []
     if not isinstance(envelope, dict):
         return ["result is not an object"]
@@ -105,25 +110,50 @@ def validate_schema(envelope, schema=OUTPUT_SCHEMA):
             errors.append("missing required field: %s" % field)
     if envelope.get("schema_version") != VIEW_SCHEMA_VERSION:
         errors.append("unsupported schema_version")
-    if envelope.get("status") not in {"exact", "partial", "error"}:
+    if envelope.get("status") not in ("exact", "partial", "error"):
         errors.append("invalid status")
     if envelope.get("claim") != SUPPORTED_CLAIM:
         errors.append("unsupported claim in result")
-    if envelope.get("coverage") not in {"complete", "partial", "unknown"}:
+    if envelope.get("coverage") not in ("complete", "partial", "unknown"):
         errors.append("invalid coverage")
+    if not isinstance(envelope.get("query"), dict):
+        errors.append("invalid query")
+    if not isinstance(envelope.get("snapshot_id"), str) or not envelope["snapshot_id"]:
+        errors.append("invalid snapshot")
+    receipt = envelope.get("receipt")
+    if not isinstance(receipt, dict) or not all(
+        isinstance(receipt.get(key), str) and receipt[key] for key in ("receiptId", "processRunId")
+    ):
+        errors.append("invalid receipt")
+    elif (receipt.get("snapshotId", envelope.get("snapshot_id")) != envelope.get("snapshot_id")
+          or receipt.get("query", envelope.get("query")) != envelope.get("query")
+          or receipt.get("status", envelope.get("status")) != envelope.get("status")):
+        errors.append("receipt contradicts envelope")
     if envelope.get("status") == "exact" and envelope.get("coverage") != "complete":
         errors.append("exact result must have complete coverage")
     if envelope.get("status") == "exact":
         answer = envelope.get("answer")
-        for field in ("actual_hours", "contributor_count", "source_job_ids"):
-            if not isinstance(answer, dict) or field not in answer:
-                errors.append("exact answer missing %s" % field)
+        if not isinstance(answer, dict):
+            return errors + ["invalid exact answer"]
+        hours = answer.get("actual_hours")
+        if type(hours) is not int and (type(hours) is not float or not math.isfinite(hours)):
+            errors.append("invalid exact hours")
+        ids = answer.get("source_job_ids")
+        if (not isinstance(ids, list) or not all(isinstance(item, str) and item for item in ids)
+                or len(set(ids)) != len(ids) or type(answer.get("contributor_count")) is not int
+                or len(ids) != answer["contributor_count"]):
+            errors.append("invalid source IDs or contributor count")
+    elif envelope.get("answer") is not None:
+        errors.append("non-exact answer must be null")
     return errors
 
 
 def validate_transport(result, discovered_schema=OUTPUT_SCHEMA):
+    if not isinstance(result, dict) or not isinstance(result.get("content", []), list):
+        return {"passed": False, "errors": ["invalid MCP result"], "envelope": None, "text_error": None}
     structured = result.get("structuredContent")
-    text_blocks = [block.get("text") for block in result.get("content", []) if block.get("type") == "text"]
+    content = result.get("content", [])
+    text_blocks = [block.get("text") for block in content if isinstance(block, dict) and block.get("type") == "text"]
     parsed_text = None
     text_error = None
     if text_blocks:
@@ -133,11 +163,16 @@ def validate_transport(result, discovered_schema=OUTPUT_SCHEMA):
             text_error = str(exc)
     envelope = structured if structured is not None else parsed_text
     errors = validate_schema(envelope, discovered_schema)
-    if structured is not None and text_blocks:
-        if parsed_text is None:
-            errors.append("text representation is not canonical JSON")
-        elif parsed_text != structured:
-            errors.append("text and structured values differ")
+    if result.get("isError", False) is not False:
+        errors.append("MCP tool error")
+    if "structuredContent" in result and structured is None:
+        errors.append("null structured result")
+    if len(text_blocks) > 1 or len(content) != len(text_blocks):
+        errors.append("ambiguous evidence representations")
+    if text_blocks and (parsed_text is None or text_blocks[-1] != canonical_json(parsed_text)):
+        errors.append("text representation is not canonical JSON")
+    if structured is not None and text_blocks and canonical_json(parsed_text) != canonical_json(structured):
+        errors.append("text and structured values differ")
     if structured is None and parsed_text is None:
         errors.append("no decodable evidence representation")
     return {"passed": not errors, "errors": errors, "envelope": envelope, "text_error": text_error}
@@ -602,8 +637,13 @@ def run_views(fixtures, out, repository_root):
             "trace": str(proxy_trace),
         },
     }
-    if not direct_validation["passed"] or not proxy_validation["passed"]:
-        errors.append("direct or proxied MCP transport failed")
+    for route, received in wire.items():
+        validation = received["validation"]
+        envelope = validation["envelope"]
+        if (not validation["passed"] or envelope["query"] != exact["query"]
+                or envelope["snapshot_id"] != exact["snapshot_id"]
+                or not oracle_view_verdict(fixture, week, envelope)["passed"]):
+            errors.append("%s MCP transport or answer failed" % route)
 
     report = {
         "schema_version": 1,
