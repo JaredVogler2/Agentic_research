@@ -370,6 +370,8 @@ def run_metering(fixtures, out, repository_root, research_sources):
         errors.append("locked proxy fingerprint mismatch")
     if git_blob_id(locked_fake_path.read_bytes()) != EXPECTED_BLOBS["tests/proxy/fake_upstream.py"]:
         errors.append("locked fake fingerprint mismatch")
+    if errors:
+        return {"schema_version": 1, "status": "FAIL", "errors": errors}
     locked_proxy = runpy.run_path(str(locked_proxy_path))
     locked_fake = runpy.run_path(str(locked_fake_path))
     working_proxy = runpy.run_path(str(repository_root / "proxy/kiro_mcp_proxy.py"))

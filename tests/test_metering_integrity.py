@@ -37,3 +37,12 @@ def test_empty_page_complete():
         "start": {"rows": [], "snapshot": "s", "next_cursor": None}
     }, source_total=0))
     assert result["complete"]
+
+
+def test_mismatched_source_rejected_before_loading(tmp_path, monkeypatch):
+    for relative in ("proxy/kiro_mcp_proxy.py", "tests/proxy/fake_upstream.py"):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True)
+        path.write_text("# wrong source")
+    monkeypatch.setattr(metering.runpy, "run_path", lambda path: pytest.fail("loaded mismatched source"))
+    assert metering.run_metering(tmp_path, tmp_path / "out", tmp_path, tmp_path)["status"] == "FAIL"
