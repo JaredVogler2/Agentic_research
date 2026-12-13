@@ -89,3 +89,17 @@ def implementation(command):
 def dependencies():
     implemented = {spec.stage: list(spec.requires) for spec in SPECS.values()}
     return {"implemented": implemented, "planned_order": list(STAGES)}
+
+
+def mcp_handler(name):
+    """Fixed MCP server handlers for `python3 -m benchmark.lab.mcp`. Never resolved from configuration code."""
+    if name == "synthesis":
+        from . import synthesis
+        return synthesis.McpHandler
+    if name == "expansion":
+        from . import expansion
+        return expansion.McpHandler
+    if name == "acpdemo":
+        from . import acp_demo
+        return acp_demo.McpHandler
+    raise KeyError(name)

@@ -20,16 +20,9 @@ PROTOCOL = "2025-06-18"
 
 
 def _handler(name):
-    if name == "synthesis":
-        from . import synthesis
-        return synthesis.McpHandler
-    if name == "expansion":
-        from . import expansion
-        return expansion.McpHandler
-    if name == "acpdemo":
-        from . import acp_demo
-        return acp_demo.McpHandler
-    raise KeyError(name)
+    """Handlers are registered in benchmark.lab.registry so adding one never edits this measured module."""
+    from .registry import mcp_handler
+    return mcp_handler(name)
 
 
 def _line(message):
