@@ -1,0 +1,23 @@
+{
+  "plan_id": "lab-13-pilot-v1",
+  "mode": "offline rehearsal; live NOT RUN",
+  "seed": 1301,
+  "blocks": {
+    "P01": {"family": "bounded_collision", "baseline": "full_summary", "candidate": "bounded_with_fallback", "state": [1, 2, 2, 1]},
+    "P02": {"family": "bounded_collision", "baseline": "full_summary", "candidate": "bounded_with_fallback", "state": [2, 1, 1, 2]},
+    "P03": {"family": "membership", "baseline": "refresh_on_revision", "candidate": "membership_check", "transition": "entrant"},
+    "P04": {"family": "membership", "baseline": "refresh_on_revision", "candidate": "membership_check", "transition": "large_irrelevant_update"}
+  },
+  "controls": {"positive_canary": {"start_date": "2026-12-01", "end_date": "2026-12-07"},
+               "invalid_range": {"start_date": "2026-12-07", "end_date": "2026-12-01"}},
+  "answer_fields": {"status": ["complete", "abstained", "error"], "total": "integer or null", "groups": "object or null",
+                    "source_ids": "sorted string list or null", "snapshot": "string or null",
+                    "receipt_refs": "string list", "error_code": "string or null", "open_obligations": "string list"},
+  "primary": "accepted assignments / assigned sessions per family, paired difference and discordant counts",
+  "secondary": ["full_reads", "inspected_images", "visible_characters", "calls", "recoveries", "elapsed", "attributable_cost"],
+  "advance_rule": "candidate must preserve accepted behavior and use strictly fewer full reads (P01/P02) or examined images plus scans (P03/P04) than the baseline in that family",
+  "repairs": {"automatic_retries": 0, "operator_recovery_turns": 2, "retry_ambiguous_dispatch": false},
+  "live": {"requires": ["--live", "--plan committed", "fresh dedicated run", "approval bound to plan digest",
+                        "positive finite --budget-credits", "approved absolute signed-in KIRO_BIN", "model pin"],
+           "planning_ceiling_credits": 12, "max_credit_per_turn": 1}
+}

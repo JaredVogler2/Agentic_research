@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "servers": {
+    "demo": {
+      "transport": "stdio",
+      "description": "Bundled synthetic demo MCP server. Copy this file to .kiro-validation/acp-catalog.json and replace the placeholder with an absolute interpreter path.",
+      "command": "/ABSOLUTE/PATH/TO/python3",
+      "args": ["-m", "benchmark.lab.mcp", "/ABSOLUTE/PATH/TO/private/server-config.json"],
+      "env": {"PYTHONPATH": "/ABSOLUTE/PATH/TO/Agentic_research"}
+    },
+    "remote_example": {
+      "transport": "http",
+      "description": "Remote servers stay unavailable unless the running agent advertises the transport and the authentication arrangement is supported."
+    }
+  }
+}

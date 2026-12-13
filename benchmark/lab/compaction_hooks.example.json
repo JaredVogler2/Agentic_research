@@ -1,0 +1,9 @@
+{
+  "version": "v1",
+  "hooks": [
+    {"name": "Lab ledger pre-compaction (example only)", "trigger": "PreCompact",
+     "action": {"type": "command", "command": "python3 -m benchmark.lab.compaction_hooks pre --checkpoints .kiro-validation/ledger"}},
+    {"name": "Lab ledger post-compaction (example only)", "trigger": "PostCompact",
+     "action": {"type": "command", "command": "python3 -m benchmark.lab.compaction_hooks post --checkpoints .kiro-validation/ledger"}}
+  ]
+}
