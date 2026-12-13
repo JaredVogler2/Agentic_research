@@ -1,0 +1,2482 @@
+{
+  "evidence": "offline synthetic development experiments, no Kiro participant",
+  "freshness": {
+    "advance": true,
+    "efficiency": true,
+    "evidence": "deterministic offline, self-authored",
+    "new": {
+      "arms": {
+        "adaptive": {
+          "above_scan": 6,
+          "assigned": 54,
+          "changed": 36,
+          "correct": 54,
+          "failures": 0,
+          "images": 8322,
+          "reuse": 6,
+          "stale": 0
+        },
+        "membership": {
+          "above_scan": 27,
+          "assigned": 54,
+          "changed": 36,
+          "correct": 54,
+          "failures": 0,
+          "images": 8862,
+          "reuse": 18,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 54,
+          "changed": 36,
+          "correct": 54,
+          "failures": 0,
+          "images": 8568,
+          "reuse": 3,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 54,
+          "changed": 36,
+          "correct": 54,
+          "failures": 0,
+          "images": 9072,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "by_kind": {
+        "dense-early": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 510,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "dense-irrelevant": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 756,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "dense-late": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 1260,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "gap": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "incomplete": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "missing": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "no-feed-size-entrant": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 510,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "no-feed-size-irrelevant": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 6,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "no-scan-size-entrant": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 510,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "no-scan-size-irrelevant": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 6,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "same": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 0,
+            "reuse": 3,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 0,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 0,
+            "reuse": 3,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "scope": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "sparse-early": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 510,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 510,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "sparse-irrelevant": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 126,
+            "reuse": 3,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 126,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "sparse-late": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 630,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 630,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "tie-early": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 510,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "tie-irrelevant": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "tie-late": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 1008,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    "original": {
+      "arms": {
+        "adaptive": {
+          "above_scan": 24,
+          "assigned": 48,
+          "changed": 33,
+          "correct": 48,
+          "failures": 0,
+          "images": 2235,
+          "reuse": 9,
+          "stale": 0
+        },
+        "membership": {
+          "above_scan": 30,
+          "assigned": 48,
+          "changed": 33,
+          "correct": 48,
+          "failures": 0,
+          "images": 2739,
+          "reuse": 12,
+          "stale": 0
+        },
+        "revision": {
+          "above_scan": 0,
+          "assigned": 48,
+          "changed": 33,
+          "correct": 48,
+          "failures": 0,
+          "images": 2520,
+          "reuse": 3,
+          "stale": 0
+        },
+        "summary": {
+          "above_scan": 0,
+          "assigned": 48,
+          "changed": 33,
+          "correct": 48,
+          "failures": 0,
+          "images": 2688,
+          "reuse": 0,
+          "stale": 0
+        }
+      },
+      "by_kind": {
+        "bulk": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 336,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "bulk-last": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 504,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "comment": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 6,
+            "reuse": 3,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 6,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "delete": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 165,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 165,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "entrant": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "exit": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "gap": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "group": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "insert": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 171,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 171,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "missing": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "nonmember": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 6,
+            "reuse": 3,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 6,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "quantity": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "same": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 0,
+            "reuse": 3,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 0,
+            "reuse": 3,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 0,
+            "reuse": 3,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "same-total": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 174,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "scope": {
+          "adaptive": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 0,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        },
+        "swap-id": {
+          "adaptive": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 171,
+            "reuse": 0,
+            "stale": 0
+          },
+          "membership": {
+            "above_scan": 3,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 171,
+            "reuse": 0,
+            "stale": 0
+          },
+          "revision": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          },
+          "summary": {
+            "above_scan": 0,
+            "assigned": 3,
+            "changed": 3,
+            "correct": 3,
+            "failures": 0,
+            "images": 168,
+            "reuse": 0,
+            "stale": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    "quality": true
+  },
+  "imports": {
+    "ast_agreement": 64,
+    "errors": [],
+    "evidence": "deterministic offline, direct MCP and proxied MCP, self-authored synthetic imports",
+    "graphs": 64,
+    "local": {
+      "dependents": {
+        "ambiguous_views": 0,
+        "assigned": 64,
+        "complete": true,
+        "distinct_views": 8,
+        "first_witness": null,
+        "forced": 64,
+        "observed": 64,
+        "optimal_correct": 64
+      },
+      "direct_importers": {
+        "ambiguous_views": 4,
+        "assigned": 64,
+        "complete": true,
+        "distinct_views": 8,
+        "first_witness": [
+          1,
+          9
+        ],
+        "forced": 32,
+        "observed": 64,
+        "optimal_correct": 49
+      },
+      "edge_count": {
+        "ambiguous_views": 5,
+        "assigned": 64,
+        "complete": true,
+        "distinct_views": 7,
+        "first_witness": [
+          1,
+          2
+        ],
+        "forced": 2,
+        "observed": 64,
+        "optimal_correct": 28
+      },
+      "graph": {
+        "ambiguous_views": 0,
+        "assigned": 64,
+        "complete": true,
+        "distinct_views": 64,
+        "first_witness": null,
+        "forced": 64,
+        "observed": 64,
+        "optimal_correct": 64
+      }
+    },
+    "passed": true,
+    "routes": {
+      "direct": {
+        "calls": {
+          "text_conflict": {
+            "assigned": 256,
+            "attempted": 256,
+            "matched": 256
+          },
+          "tool_error": {
+            "assigned": 256,
+            "attempted": 256,
+            "matched": 256
+          },
+          "valid": {
+            "assigned": 256,
+            "attempted": 256,
+            "matched": 256
+          }
+        },
+        "failures": [],
+        "views": {
+          "dependents": {
+            "ambiguous_views": 0,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 8,
+            "first_witness": null,
+            "forced": 64,
+            "observed": 64,
+            "optimal_correct": 64
+          },
+          "direct_importers": {
+            "ambiguous_views": 4,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 8,
+            "first_witness": [
+              1,
+              9
+            ],
+            "forced": 32,
+            "observed": 64,
+            "optimal_correct": 49
+          },
+          "edge_count": {
+            "ambiguous_views": 5,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 7,
+            "first_witness": [
+              1,
+              2
+            ],
+            "forced": 2,
+            "observed": 64,
+            "optimal_correct": 28
+          },
+          "graph": {
+            "ambiguous_views": 0,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 64,
+            "first_witness": null,
+            "forced": 64,
+            "observed": 64,
+            "optimal_correct": 64
+          }
+        }
+      },
+      "proxy": {
+        "calls": {
+          "text_conflict": {
+            "assigned": 256,
+            "attempted": 256,
+            "matched": 256
+          },
+          "tool_error": {
+            "assigned": 256,
+            "attempted": 256,
+            "matched": 256
+          },
+          "valid": {
+            "assigned": 256,
+            "attempted": 256,
+            "matched": 256
+          }
+        },
+        "failures": [],
+        "views": {
+          "dependents": {
+            "ambiguous_views": 0,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 8,
+            "first_witness": null,
+            "forced": 64,
+            "observed": 64,
+            "optimal_correct": 64
+          },
+          "direct_importers": {
+            "ambiguous_views": 4,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 8,
+            "first_witness": [
+              1,
+              9
+            ],
+            "forced": 32,
+            "observed": 64,
+            "optimal_correct": 49
+          },
+          "edge_count": {
+            "ambiguous_views": 5,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 7,
+            "first_witness": [
+              1,
+              2
+            ],
+            "forced": 2,
+            "observed": 64,
+            "optimal_correct": 28
+          },
+          "graph": {
+            "ambiguous_views": 0,
+            "assigned": 64,
+            "complete": true,
+            "distinct_views": 64,
+            "first_witness": null,
+            "forced": 64,
+            "observed": 64,
+            "optimal_correct": 64
+          }
+        }
+      }
+    }
+  },
+  "schema_version": 1,
+  "sha256": {
+    "benchmark/evidence/__init__.py": "d180b16dcbefdc01938fbae588df651334127bffc01c40d515b7740921eddd15",
+    "benchmark/evidence/__main__.py": "cf03da5df658c8f068bc71bb924a4a7474703c10ef2d674fe6564772c26ace98",
+    "benchmark/evidence/adaptive.py": "1dc001e6efe87c61bb64e25e59f10e9d19a4a5cea5f216602438e010890bdb2c",
+    "benchmark/evidence/canary.py": "0a36d06ec6d24c523317986281b5113f2d5a014652c38ee74acdec47e9d8edeb",
+    "benchmark/evidence/controller.py": "100930ac6a70cfebc7bfe08bce3990b665649ac3366166586e897980ee5396ac",
+    "benchmark/evidence/hidden_patch_grader.py": "5985a36759d16a9694498b3175694d7bc1528de8e253647710bb00daa5c11b3c",
+    "benchmark/evidence/integrity.py": "d20088d269f92c663566c3aa46c4fa674008afc21bb8d7d9b0b3893aa1b10b98",
+    "benchmark/evidence/membership.py": "a3f8104b4c780996eba5fc6d1c6044202f9a726d94951ec53987a697ea7cdc16",
+    "benchmark/evidence/metering.py": "e15c1d6639f265c48021c34cbb7342cd15108b7c1145386f68ce91bea14ee80e",
+    "benchmark/evidence/oracle.py": "71d9ebb4ab8615eea4e4416cf57fdf686ebdbd51f22a1c8ae41a8299a15d5bd9",
+    "benchmark/evidence/preflight.py": "03bc25688dbcc92c0d9f58f62ff611e08da275b416743de64b5ec00dff1af2d7",
+    "benchmark/evidence/publication.py": "08c9b8d54c9cc5a732f472004e385441c97a6d70d496ca6399d6b07c433b6a60",
+    "benchmark/evidence/replay.py": "048a45c41e0d0723ad034e1f170b3f4cb6c99a6cce3992744c6faa7abb09b29b",
+    "benchmark/evidence/report.py": "34d9bebc5bebc33f67150a052eaad8d0251a9566c1db8c2957910ba3647eddbc",
+    "benchmark/evidence/scripted_acp_agent.py": "e53cf8e6a3388fd2cc41b8395ec882062eb8e7113da4f808ae0c8d0d49449267",
+    "benchmark/evidence/scripted_coding_participant.py": "db7bc4284ba7d0b1796f7d26a19b574c98d64104b23ad527503d73492ec37d98",
+    "benchmark/evidence/scripted_patch_reviewer.py": "5dd20147b0d6d28056d9106de4cb49bb97e8d1b196485de0f273412a4e293990",
+    "benchmark/evidence/synthesis.py": "7f197a66e4b838205379f5b77885acc9c0923dd03ea1d7b65cd7b89c988a4876",
+    "benchmark/evidence/trial.py": "d1c31da873f642678a0eaf3530e499e5d45c28831b3c2568a5b6378970290894",
+    "benchmark/evidence/verify.py": "e22f204dc4f57effb4ca7ec0f5b1dbe19516fe0ba33133c38fe653dcc346613d",
+    "benchmark/evidence/view_audit.py": "f7aead885ebd0acf07d8614d5bdd2c9415ed3c84d1d42e64939160aee9f8fed8",
+    "benchmark/evidence/view_server.py": "9606a9e325d6e201ea14a58052e9223e2d8aa37fe9edc9bb86f1093f2b9733c4",
+    "benchmark/evidence/views.py": "18de2a9374a312981b9a070174e07e22cfa002596bb8d4beec6595883499d83e",
+    "docs/research/kiro-evidence-lab/PROTOCOL.md": "526f2a92497c8ad3b0b133b6d3ccd098b76088af314774b10dd0c3cb77b94468",
+    "docs/research/kiro-evidence-lab/SHIFT.md": "e2f32f7d7027894ee63112a6334f464fb94b49f4212f4a84e26cf4c5deaea5de",
+    "proxy/kiro_mcp_proxy.py": "71c1c8753ceb075190e3a2bb5d72eae3563148a7cc7ec35f3bb95fb9e1019e4f",
+    "tests/review/adaptive.py": "bd8ea8f89ff9367822f59c040dfc09c89c8567324b5a0c287ba467262d7b2b0a",
+    "tests/review/adaptive_workload.py": "d7f2207bd5242c57a2cf75946e64f6ebbac75596a1e01086fcde1e5c8027ac43",
+    "tests/review/evaluate.py": "26a0cee06e98f6b43754ea4f3fef9991a60808e0390446e36b1af55a52646a0d",
+    "tests/review/import_transport.py": "e63b8ff247349bc7ebec7b7cebf7ec3b0f0d219391900a0e20c60cc4a4915dc2",
+    "tests/review/limits.py": "e6292a3dfb6cf33767704ae04cc100e48b3d6d7d7ec11d8b94b359e9315e1924",
+    "tests/review/paper.py": "9bb343c320cd77c8b0e697e0d9ee7ee0c19d58b52c345ebffb78ad95ace05bbb",
+    "tests/review/transfer.py": "f40ab1fe1cef76773dc1a94bd51b3457c9237ff81132593074d95969f0b789da",
+    "tests/review/warehouse.py": "5c07a0082611cff66da72a31c28ec1c6bd842cd9720ae0fdb84136dd47383d50"
+  },
+  "transfer": {
+    "compiled": {
+      "assigned": 216,
+      "calls": 216,
+      "correct": 216,
+      "early": 216,
+      "early_errors": 0,
+      "failures": 0
+    },
+    "plain": {
+      "assigned": 216,
+      "calls": 216,
+      "correct": 216,
+      "early": 216,
+      "early_errors": 0,
+      "failures": 0
+    },
+    "selective": {
+      "assigned": 216,
+      "calls": 360,
+      "correct": 144,
+      "early": 72,
+      "early_errors": 72,
+      "failures": 0
+    }
+  },
+  "warehouse": {
+    "arms": {
+      "compiled": {
+        "bytes": 3052,
+        "calls": 81,
+        "correct": 81,
+        "failures": 0
+      },
+      "plain": {
+        "bytes": 3701,
+        "calls": 81,
+        "correct": 81,
+        "failures": 0
+      },
+      "selective": {
+        "bytes": 2864,
+        "calls": 127,
+        "correct": 81,
+        "failures": 0
+      }
+    },
+    "combined_limits": {
+      "best_correct": 297,
+      "certain": 297,
+      "conflicts": 0,
+      "states": 297,
+      "views": 152
+    },
+    "minimum_bytes": 3052,
+    "selected": [
+      "east",
+      "ids",
+      "west"
+    ],
+    "shifted_states": 216,
+    "states": 81,
+    "subset_results": [
+      {
+        "bytes": 162,
+        "conflicts": 1,
+        "fields": []
+      },
+      {
+        "bytes": 810,
+        "conflicts": 5,
+        "fields": [
+          "east"
+        ]
+      },
+      {
+        "bytes": 810,
+        "conflicts": 5,
+        "fields": [
+          "west"
+        ]
+      },
+      {
+        "bytes": 891,
+        "conflicts": 4,
+        "fields": [
+          "count"
+        ]
+      },
+      {
+        "bytes": 891,
+        "conflicts": 7,
+        "fields": [
+          "total"
+        ]
+      },
+      {
+        "bytes": 1539,
+        "conflicts": 16,
+        "fields": [
+          "east",
+          "west"
+        ]
+      },
+      {
+        "bytes": 1594,
+        "conflicts": 15,
+        "fields": [
+          "ids"
+        ]
+      },
+      {
+        "bytes": 1620,
+        "conflicts": 13,
+        "fields": [
+          "count",
+          "east"
+        ]
+      },
+      {
+        "bytes": 1620,
+        "conflicts": 13,
+        "fields": [
+          "count",
+          "west"
+        ]
+      },
+      {
+        "bytes": 1620,
+        "conflicts": 16,
+        "fields": [
+          "east",
+          "total"
+        ]
+      },
+      {
+        "bytes": 1620,
+        "conflicts": 16,
+        "fields": [
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 1701,
+        "conflicts": 12,
+        "fields": [
+          "count",
+          "total"
+        ]
+      },
+      {
+        "bytes": 2188,
+        "conflicts": 16,
+        "fields": [
+          "zones"
+        ]
+      },
+      {
+        "bytes": 2323,
+        "conflicts": 24,
+        "fields": [
+          "east",
+          "ids"
+        ]
+      },
+      {
+        "bytes": 2323,
+        "conflicts": 24,
+        "fields": [
+          "ids",
+          "west"
+        ]
+      },
+      {
+        "bytes": 2349,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "east",
+          "west"
+        ]
+      },
+      {
+        "bytes": 2349,
+        "conflicts": 16,
+        "fields": [
+          "east",
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 2404,
+        "conflicts": 15,
+        "fields": [
+          "count",
+          "ids"
+        ]
+      },
+      {
+        "bytes": 2404,
+        "conflicts": 15,
+        "fields": [
+          "ids",
+          "total"
+        ]
+      },
+      {
+        "bytes": 2430,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "east",
+          "total"
+        ]
+      },
+      {
+        "bytes": 2430,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 2917,
+        "conflicts": 16,
+        "fields": [
+          "east",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 2917,
+        "conflicts": 16,
+        "fields": [
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 2998,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 2998,
+        "conflicts": 16,
+        "fields": [
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3052,
+        "conflicts": 0,
+        "fields": [
+          "east",
+          "ids",
+          "west"
+        ]
+      },
+      {
+        "bytes": 3133,
+        "conflicts": 24,
+        "fields": [
+          "count",
+          "east",
+          "ids"
+        ]
+      },
+      {
+        "bytes": 3133,
+        "conflicts": 24,
+        "fields": [
+          "count",
+          "ids",
+          "west"
+        ]
+      },
+      {
+        "bytes": 3133,
+        "conflicts": 0,
+        "fields": [
+          "east",
+          "ids",
+          "total"
+        ]
+      },
+      {
+        "bytes": 3133,
+        "conflicts": 0,
+        "fields": [
+          "ids",
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 3159,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "east",
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 3214,
+        "conflicts": 15,
+        "fields": [
+          "count",
+          "ids",
+          "total"
+        ]
+      },
+      {
+        "bytes": 3646,
+        "conflicts": 16,
+        "fields": [
+          "east",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3701,
+        "conflicts": 0,
+        "fields": [
+          "ids",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3727,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "east",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3727,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3727,
+        "conflicts": 16,
+        "fields": [
+          "east",
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3727,
+        "conflicts": 16,
+        "fields": [
+          "total",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3808,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 3862,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "east",
+          "ids",
+          "west"
+        ]
+      },
+      {
+        "bytes": 3862,
+        "conflicts": 0,
+        "fields": [
+          "east",
+          "ids",
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 3943,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "east",
+          "ids",
+          "total"
+        ]
+      },
+      {
+        "bytes": 3943,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "ids",
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 4430,
+        "conflicts": 0,
+        "fields": [
+          "east",
+          "ids",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4430,
+        "conflicts": 0,
+        "fields": [
+          "ids",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4456,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "east",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4456,
+        "conflicts": 16,
+        "fields": [
+          "east",
+          "total",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4511,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "ids",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4511,
+        "conflicts": 0,
+        "fields": [
+          "ids",
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4537,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "east",
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4537,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "total",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 4672,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "east",
+          "ids",
+          "total",
+          "west"
+        ]
+      },
+      {
+        "bytes": 5159,
+        "conflicts": 0,
+        "fields": [
+          "east",
+          "ids",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5240,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "east",
+          "ids",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5240,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "ids",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5240,
+        "conflicts": 0,
+        "fields": [
+          "east",
+          "ids",
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5240,
+        "conflicts": 0,
+        "fields": [
+          "ids",
+          "total",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5266,
+        "conflicts": 19,
+        "fields": [
+          "count",
+          "east",
+          "total",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5321,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "ids",
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5969,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "east",
+          "ids",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 5969,
+        "conflicts": 0,
+        "fields": [
+          "east",
+          "ids",
+          "total",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 6050,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "east",
+          "ids",
+          "total",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 6050,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "ids",
+          "total",
+          "west",
+          "zones"
+        ]
+      },
+      {
+        "bytes": 6779,
+        "conflicts": 0,
+        "fields": [
+          "count",
+          "east",
+          "ids",
+          "total",
+          "west",
+          "zones"
+        ]
+      }
+    ],
+    "subsets": 64,
+    "sufficient": 24,
+    "views": {
+      "availability": {
+        "best_correct": 5,
+        "certain": 1,
+        "conflicts": 1,
+        "states": 81,
+        "views": 2
+      },
+      "contributors": {
+        "best_correct": 25,
+        "certain": 1,
+        "conflicts": 15,
+        "states": 81,
+        "views": 16
+      },
+      "count-total": {
+        "best_correct": 23,
+        "certain": 3,
+        "conflicts": 12,
+        "states": 81,
+        "views": 15
+      },
+      "domain-summary": {
+        "best_correct": 81,
+        "certain": 81,
+        "conflicts": 0,
+        "states": 81,
+        "views": 64
+      },
+      "first-two": {
+        "best_correct": 9,
+        "certain": 0,
+        "conflicts": 9,
+        "states": 81,
+        "views": 9
+      },
+      "ids-total": {
+        "best_correct": 63,
+        "certain": 35,
+        "conflicts": 15,
+        "states": 81,
+        "views": 48
+      },
+      "over-cap": {
+        "best_correct": 37,
+        "certain": 33,
+        "conflicts": 1,
+        "states": 81,
+        "views": 32
+      },
+      "per-zone": {
+        "best_correct": 36,
+        "certain": 16,
+        "conflicts": 16,
+        "states": 81,
+        "views": 25
+      },
+      "raw": {
+        "best_correct": 81,
+        "certain": 81,
+        "conflicts": 0,
+        "states": 81,
+        "views": 81
+      },
+      "total": {
+        "best_correct": 16,
+        "certain": 2,
+        "conflicts": 7,
+        "states": 81,
+        "views": 9
+      },
+      "with-count": {
+        "best_correct": 81,
+        "certain": 81,
+        "conflicts": 0,
+        "states": 81,
+        "views": 64
+      }
+    }
+  }
+}

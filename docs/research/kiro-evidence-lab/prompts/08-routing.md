@@ -1,0 +1,24 @@
+# 08. Find the right tool and locate failures in discovery
+
+## Build
+
+Read the [shared contract](../README.md), [candidate F](../../independent-review/TECHNIQUES.md), stages 05 through 07 handoffs and the stage 03 tool definitions. Recheck a correlated call and a missing-result failure. Implement a reproducible catalog experiment in `benchmark/lab/routing.py` with standard-library runtime dependencies. Register `routing` and add `tests/test_lab_routing.py`. Preserve other work. Use only local synthetic tool definitions, a deterministic ranker, recorded example events and the local test service. Do not start Kiro, edit global settings, sign in, load real catalogs or call a model.
+
+### Build the catalog and recorder
+
+1. Read [Kiro Tool Search](https://kiro.dev/docs/mcp/tool-search/). IDE 1.3+ and local V3 in CLI 2.31+ document on-demand discovery by default. V2 is opt-in with threshold settings and a legacy `tool_search` path. Web has no documented equivalent on this page. Record surface, actual engine, activation evidence and inventory digest for any later pilot. A missing event cannot prove a feature was disabled. Keep Web comparisons to scoped catalogs and direct summaries when discovery is unavailable.
+2. Define tasks for ordinary summary, grouped attribution, missing detail, stale evidence, ambiguous request and no eligible tool. Allow several correct routes when contracts overlap. Make an independent map of acceptable IDs, required argument constraints, expected claims, required clarification or abstention, and disallowed tools before scoring. Include close names across servers and a tool whose description overstates its coverage. Never treat descriptions as authority or permission.
+3. Freeze a development split, unseen phrasing and tool families, seed, assignment order, primary metric and decision rule before comparing arms. Include a minimal role-scoped catalog with one plain domain summary, the full original catalog and the identical catalog with only descriptions revised. In a separate ablation vary names alone. Describe the action, object, required inputs, limits and nearest alternative early and concisely. Preserve schemas, outputs, authorization and IDs across the description pair. Select changes on development cases only. Retain an unhelpful rewrite as a negative control.
+4. Use deterministic lexical matching with declared normalization, tie handling and abstention to exercise the harness. Replay shuffled aliases and distractors. Compare original and revised descriptions at the same candidate budget. Freeze the selected text and mapping before held-out scoring. For a later authorized pilot compare real native search with scoped tools in fresh, matched sessions. Log actual availability and never present offline scores as Kiro ranking results.
+5. Extend stage 05's reducer to distinguish visible catalog, optional search, definition load, call attempt, permission result, server receipt, validated arguments, evidence coverage and final grade. Join by stable IDs with session and turn. IDE or local V3 may show `tool_load` before `tool_call`. Loading may be speculative and a cached definition may be used without a fresh load. Mark unavailable signals unknown and ambiguous attribution unresolved. Preserve failed and repeated attempts. Route validated results through stage 06.
+
+### Test and write back
+
+Include a cached correct call, wrong speculative load then correct dispatch, right tool with bad arguments, denied call, stale result after correct routing, replayed duplicate, missing loader telemetry, duplicate tool names, unavailable server, silent fallback and a clean no-call. Test command dispatch and replay under a fixed seed. Require no forbidden execution, fabricated receipt or invented load. Keep any comparison that fails its quality floor in the report.
+
+```sh
+python3 -m pytest -q -rs tests/test_lab_routing.py
+python3 -m benchmark.lab routing --run-root "$LAB_RUN"
+```
+
+Write `$LAB_RUN/08-routing/summary.json` and `$LAB_RUN/08-routing/EVIDENCE.md` under the shared schema. Include commands, catalog and task hashes, held-out family counts and paired transitions. Report first correct dispatch per assigned callable task, correct no-call per ineligible task, valid arguments per dispatch, accepted answers per assignment, observed unused loads, event coverage, retries and description bytes. Missing loader data stays out of the observed-load fraction and visible in coverage. Keep costs unavailable. Mark real Tool Search and model behavior `NOT RUN` with prerequisites. Pass the fixed catalog, event schema and unresolved tasks to [stage 09](09-delegation.md) via `python3 -m benchmark.lab delegation --run-root "$LAB_RUN"`. Keep traces private. Only `python3 -m benchmark.evidence publish` may publish supported results.
