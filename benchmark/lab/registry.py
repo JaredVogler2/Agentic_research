@@ -83,6 +83,12 @@ SPECS = {
         plan="%s/plans/08-routing.md" % LAB_DOCS, requires=("00-bootstrap", "05-acp", "06-claims", "07-compaction"),
         next_command=_next("delegation"), tests=("tests/test_lab_routing.py",),
     ),
+    "delegation": StageSpec(
+        stage="09-delegation", command="delegation", measured=SHARED + ("benchmark/lab/delegation.py",),
+        plan="%s/plans/09-delegation.md" % LAB_DOCS, requires=("03-expansion", "04-freshness", "06-claims",
+                                                              "08-routing"),
+        next_command=_next("specs"), tests=("tests/test_lab_delegation.py",),
+    ),
 }
 
 
@@ -115,6 +121,9 @@ def implementation(command):
     if command == "routing":
         from . import routing
         return routing.execute
+    if command == "delegation":
+        from . import delegation
+        return delegation.execute
     raise KeyError(command)
 
 
