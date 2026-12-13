@@ -128,8 +128,8 @@ def action_cost(action, state):
 
 def apply_action(case, action):
     post = case["outcomes"].get(action, case["pre_grade"])
-    accepted = post == "correct"
     unresolved = post == "unresolved" or action in {"abstain", "stop_unresolved", "request_clarification"}
+    accepted = post == "correct" and not unresolved
     false_verified = action == "stop_verified" and post != "correct"
     return post, accepted, unresolved, false_verified
 
@@ -137,21 +137,29 @@ def apply_action(case, action):
 def run_controller_arms(cases):
     ledger = []
     seen = set()
+    rng = random.Random(SEED)
     for block, case in enumerate(cases, 1):
         observed = dict(case["observation"], task_instance=case["task_id"])
         recommendation = decide(observed, seen)
         seen.add(recommendation["state_digest"])
-        eligible = ["stop"]
-        if case["observation"].get("optional_review"):
-            eligible.append("review")
-        if case["observation"].get("handle") == "valid" or case["observation"].get("expansion_net") is not None:
-            eligible.append("expand")
-        probability = 1.0 / len(eligible)
+        # Mandatory failures and checks cannot enter the elective lottery.
+        mandatory = (not observed.get("verified") or observed.get("coverage") != "complete"
+                     or recommendation["action"] not in {"review", "expand", "stop_verified"})
+        if mandatory:
+            eligible = [recommendation["action"]]
+        else:
+            eligible = ["stop_verified"]
+            for action, possible in (("review", observed.get("optional_review")),
+                                     ("expand", authorized_expansion(observed))):
+                cost = action_cost(action, observed)
+                if possible and valid_amount(cost) and cost <= observed["budget_remaining"]:
+                    eligible.append(action)
         assignments = {
-            "fixed-verifier": "verify" if not case["observation"].get("verified") else "stop_verified",
-            "fixed-optional": "expand" if "expand" in eligible else ("review" if "review" in eligible else "stop_verified"),
-            "shadow": "stop_verified" if case["pre_grade"] != "unresolved" else "stop_unresolved",
+            "fixed-verifier": eligible[0],
+            "fixed-optional": eligible[-1],
+            "shadow": eligible[0],
             "active": recommendation["action"],
+            "development-draw": rng.choice(eligible),
         }
         for arm, actual in assignments.items():
             cost = action_cost(actual, observed)
@@ -161,7 +169,7 @@ def run_controller_arms(cases):
             post, accepted, unresolved, false_verified = apply_action(case, actual)
             ledger.append({
                 "task_id": case["task_id"], "block": block, "arm": arm,
-                "assignment_probability": probability if arm in {"fixed-optional", "active"} else 1.0,
+                "assignment_probability": 1 / len(eligible) if arm == "development-draw" else 1.0,
                 "eligible_actions": eligible,
                 "pre_action": observed,
                 "proposed_action": recommendation,
@@ -181,8 +189,8 @@ def run_controller_arms(cases):
     duplicate = decide(duplicate_observation, {state_digest(duplicate_observation)})
     ledger.append({
         "task_id": "duplicate-retry", "block": len(cases) + 1, "arm": "active", "assignment_probability": 1.0,
-        "eligible_actions": ["stop"], "pre_action": duplicate_observation, "proposed_action": duplicate,
-        "actual_action": duplicate["action"], "pre_grade": "correct", "post_grade": "correct", "accepted": True,
+        "eligible_actions": [duplicate["action"]], "retry_of": duplicate_case["task_id"], "pre_action": duplicate_observation, "proposed_action": duplicate,
+        "actual_action": duplicate["action"], "pre_grade": "correct", "post_grade": "correct", "accepted": False,
         "unresolved_or_abstained": True, "false_verified": False, "hypothetical_credits": 0,
         "provider_credits": None, "provider_credit_missing_reason": "offline scripted replay", "latency_ms": 0,
         "active_reviewer_minutes": 0, "action_id": "duplicate-blocked",
@@ -193,13 +201,13 @@ def run_controller_arms(cases):
 def summarize_ledger(ledger):
     summary = {}
     for arm in sorted({row["arm"] for row in ledger}):
-        rows = [row for row in ledger if row["arm"] == arm]
+        rows = [row for row in ledger if row["arm"] == arm and "retry_of" not in row]
         accepted = sum(row["accepted"] for row in rows)
         hypothetical = sum(row["hypothetical_credits"] for row in rows)
         measured_credits = [row["provider_credits"] for row in rows]
         complete_metering = all(value is not None for value in measured_credits)
         latencies = sorted(row["latency_ms"] for row in rows)
-        tail = latencies[max(0, int(0.95 * len(latencies)) - 1)] if latencies else None
+        tail = latencies[max(0, math.ceil(0.95 * len(latencies)) - 1)] if latencies else None
         summary[arm] = {
             "assigned": len(rows), "accepted": accepted,
             "false_verification": sum(row["false_verified"] for row in rows),
@@ -316,7 +324,7 @@ def run_controller(fixtures, out, run_root):
     manifest = {
         "schema_version": 1, "policy_version": POLICY_VERSION, "seed": SEED,
         "controller_implementation_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        "mode": "deterministic-synthetic-replay", "upstream_artifacts": upstream_evidence,
+        "mode": "deterministic-synthetic-replay", "time_and_prices": "scripted placeholders", "upstream_artifacts": upstream_evidence,
         "primary_baseline": "fixed-verifier", "quality_margin": "no increase in false verification",
         "promotion_criterion": "positive accepted-task benefit with complete provider accounting and no quality-margin violation",
         "provider_accounting": "unavailable",

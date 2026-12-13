@@ -17,3 +17,21 @@ def test_budget_and_price():
 def test_all_arms_respect_budgets():
     for row in run_controller_arms(development_cases()):
         assert row["hypothetical_credits"] <= (row["pre_action"]["budget_remaining"] or 0)
+
+
+def test_shadow_blind_and_draw_probabilities():
+    cases = development_cases()
+    rows = run_controller_arms(cases)
+    assert rows == run_controller_arms(cases)
+    cases[0]["pre_grade"] = "unresolved"
+    again = run_controller_arms(cases)
+    assert [r["actual_action"] for r in rows] == [r["actual_action"] for r in again]
+    assert any(r["arm"] == "development-draw" and r["assignment_probability"] < 1 for r in rows)
+    for row in rows:
+        assert not (row["accepted"] and row["unresolved_or_abstained"])
+        assert row["actual_action"] in row["eligible_actions"]
+        expected = 1 / len(row["eligible_actions"]) if row["arm"] == "development-draw" else 1
+        assert row["assignment_probability"] == expected
+    assert summarize_ledger(rows)["active"]["assigned"] == len(cases)
+    sample = [dict(rows[0], latency_ms=i) for i in range(10)]
+    assert summarize_ledger(sample)[sample[0]["arm"]]["tail_latency_ms_p95_nearest_rank"] == 9
