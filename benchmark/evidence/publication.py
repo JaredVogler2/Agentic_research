@@ -54,3 +54,22 @@ def publish_validation(report_dir, out, fixtures, trial_dir, run_root):
     report_path.write_text(canonical_report, encoding="utf-8")
     summary_path.write_text(json.dumps(compact_summary(rebuilt), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return report_path, summary_path
+
+
+def publish_comparisons(out):
+    """Run the opt-in public evaluator in a separate process. Never ingest a supplied score."""
+    import os
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[2]
+    completed = subprocess.run(
+        [sys.executable, "tests/review/evaluate.py"], cwd=root,
+        env={**os.environ, "PYTHONPATH": str(root)}, capture_output=True,
+        text=True, check=True, timeout=60,
+    )
+    data = json.loads(completed.stdout)
+    target = Path(out) / "comparison.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(data, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    return target

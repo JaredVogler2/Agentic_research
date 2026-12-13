@@ -13,7 +13,7 @@ from .canary import run_canary
 from .controller import run_controller
 from .trial import run_trial
 from .report import run_report
-from .publication import publish_validation
+from .publication import publish_validation, publish_comparisons
 
 
 def build_parser():
@@ -95,6 +95,7 @@ def build_parser():
     publish.add_argument("--fixtures", required=True, help="frozen fixture directory used by Stage 08")
     publish.add_argument("--trial-dir", required=True, help="frozen Stage 07 trial directory")
     publish.add_argument("--run-root", required=True, help="root containing Stages 01 through 06")
+    publish.add_argument("--comparison-out", help="also evaluate and publish the self-authored offline comparisons")
     publish.add_argument("--out", default="docs/research/validation-results", help="tracked review-package directory")
     return parser
 
@@ -210,6 +211,8 @@ def main(argv=None):
             args.report_dir, args.out, args.fixtures, args.trial_dir, args.run_root
         )
         print("PASS: %s %s" % (report_path, summary_path))
+        if args.comparison_out:
+            print("Comparison record: %s" % publish_comparisons(args.comparison_out))
         return 0
     return 2
 
