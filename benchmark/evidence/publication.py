@@ -37,13 +37,14 @@ def compact_summary(summary):
 def publish_validation(report_dir, out, fixtures, trial_dir, run_root):
     report_dir = Path(report_dir).resolve()
     out = Path(out).resolve()
-    report_text = (report_dir / "report.md").read_text(encoding="utf-8")
-    summary = json.loads((report_dir / "summary.json").read_text(encoding="utf-8"))
+    report_bytes = (report_dir / "report.md").read_bytes()
+    summary_bytes = (report_dir / "summary.json").read_bytes()
     rebuilt = build_analysis(fixtures, trial_dir, run_root)
     if rebuilt.get("status") != "PASS" or rebuilt.get("errors"):
         raise ValueError("only a passing independently rebuilt Stage 08 bundle can be published")
     canonical_report = render_report(rebuilt)
-    if summary != rebuilt or report_text != canonical_report:
+    canonical_summary = json.dumps(rebuilt, indent=2, sort_keys=True) + "\n"
+    if summary_bytes != canonical_summary.encode("utf-8") or report_bytes != canonical_report.encode("utf-8"):
         raise ValueError("Stage 08 report or summary differs from independent rebuild")
     out.mkdir(parents=True, exist_ok=True)
     report_path = out / "offline-validation-report.md"

@@ -52,6 +52,8 @@ def mutate(root, case):
         edit(root / "06-controller/summary.json", lambda doc: next(
             item for item in doc["manifest"]["upstream_artifacts"] if item["path"] == "02-verify/verify.json"
         ).update(sha256=file_sha256(verify)))
+    elif case == "report_type":
+        edit(root / "08-report/summary.json", lambda doc: doc.update(schema_version=True))
     elif case == "report":
         edit(root / "08-report/summary.json", lambda doc: doc.update(status="fabricated"))
     elif case != "control":
@@ -63,21 +65,21 @@ def check_copies(fixtures, original):
 
     failed = []
     for case in ("control", "manifest", "attempt", "grade", "assignment", "summary", "receipt",
-                 "preflight", "controller", "coordinated_live", "coordinated_oracle", "report"):
+                 "preflight", "controller", "coordinated_live", "coordinated_oracle", "report", "report_type"):
         with tempfile.TemporaryDirectory() as base:
             root = Path(base) / "run"
             shutil.copytree(original, root)
             trial = root / "07-trial"
             report = root / "08-report"
             mutate(root, case)
-            status = run_report(fixtures, trial, report, root)["status"] if case != "report" else "EXISTING"
+            status = run_report(fixtures, trial, report, root)["status"] if not case.startswith("report") else "EXISTING"
             try:
                 publish_validation(report, Path(base) / "publication", fixtures, trial, root)
                 published = True
             except ValueError:
                 published = False
             print(case, status, "published" if published else "rejected")
-            if published != (case == "control") or (case not in {"control", "report"} and status != "DIAGNOSTIC"):
+            if published != (case == "control") or (case not in {"control", "report", "report_type"} and status != "DIAGNOSTIC"):
                 failed.append(case)
     assert not failed, failed
 
@@ -140,3 +142,18 @@ def test_stage_index_covers_traces_and_sidecars(tmp_path, monkeypatch):
             assert not integrity.execution_matches(stage, out)
             path.write_bytes(saved)
         assert integrity.execution_matches(stage, out)
+
+
+def test_publication_requires_canonical_summary_bytes(tmp_path, monkeypatch):
+    import pytest
+    from benchmark.evidence import publication
+
+    expected = {"status": "PASS", "schema_version": 1}
+    monkeypatch.setattr(publication, "build_analysis", lambda *args: expected)
+    monkeypatch.setattr(publication, "render_report", lambda summary: "example")
+    (tmp_path / "report.md").write_text("example")
+    fake = {**expected, "schema_version": True}
+    (tmp_path / "summary.json").write_text(json.dumps(fake, indent=2, sort_keys=True) + "\n")
+    with pytest.raises(ValueError, match="differs"):
+        publish_validation(tmp_path, tmp_path / "pub", None, None, None)
+    assert not (tmp_path / "pub").exists()
