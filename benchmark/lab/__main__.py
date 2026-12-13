@@ -36,6 +36,8 @@ def build_parser():
     verify = commands.add_parser("verify", help="verify completed bundles against trusted records")
     verify.add_argument("--run-root", required=True)
     verify.add_argument("--stage", choices=STAGES, action="append", help="limit to one or more stages")
+    verify.add_argument("--recorded", action="store_true", help="check measured files at each recorded revision "
+                        "instead of the current tree (the Stage 14 view)")
     return parser
 
 
@@ -50,6 +52,19 @@ def _verify(args):
         print("REFUSED: no completed stages in this run", file=sys.stderr)
         return 1
     code = 0
+    if args.recorded:
+        from .analysis import reconcile_stage
+        records = {}
+        for stage in stages:
+            row, errors, _, record = reconcile_stage(run, stage, records)
+            if record is not None:
+                records[stage] = record
+            print("%s: %s %s at %s" % ("VERIFIED" if not errors else "REFUSED", stage, row.get("status"),
+                                       (row.get("revision") or "unknown")[:12]))
+            for message in errors:
+                print("  %s" % message)
+            code = code or (1 if errors else 0)
+        return code
     for stage in stages:
         result = verify_stage(run, stage)
         if result.ok:

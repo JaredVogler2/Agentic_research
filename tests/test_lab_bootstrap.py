@@ -413,7 +413,9 @@ def test_registry_commands_are_explicit():
     assert {spec.stage for spec in registry.SPECS.values()} >= {"00-bootstrap"}
     for command, spec in registry.SPECS.items():
         assert callable(registry.implementation(command)) and spec.command == command
-        assert spec.plan and (ROOT / spec.plan).is_file()
+        # Every experimental stage freezes a plan. The Stage 14 analysis has no arms: it applies the frozen
+        # Stage 00 to 13 plans, and its rules are code at its recorded revision. It ran without a plan file.
+        assert (spec.plan and (ROOT / spec.plan).is_file()) or spec.stage == "14-analysis"
         for path in spec.measured:
             assert (ROOT / path).exists(), path
     with pytest.raises(KeyError):

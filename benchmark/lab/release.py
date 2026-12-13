@@ -83,7 +83,9 @@ def publish_run(run, out, *, stream=None):
             return 0
         print("REFUSED: a different publication already exists for %s" % record["run_id"], file=stream)
         return 1
-    out.mkdir(parents=True, exist_ok=True)
+    if not out.exists():
+        out.mkdir(parents=True)
+        os.chmod(out, 0o755)
     staging = out / (".staging-%s" % secrets.token_hex(6))
     os.mkdir(staging, 0o700)
     try:

@@ -1,0 +1,382 @@
+{
+  "attempts": 1,
+  "evidence_type": "deterministic offline",
+  "failures": 0,
+  "inputs": {
+    "docs/research/kiro-evidence-lab/plans/13-pilot-v2.json": "7721926e52b8fe12d01edcb973f270a82668a6d4478713b27f3d34720fb4b0b1"
+  },
+  "limitations": [
+    "Every result comes from self-authored synthetic fixtures run offline. No Kiro session, model or provider ran.",
+    "Pilot sessions used one deterministic scripted reader, so both arms of a pair received identical reasoning.",
+    "Receipt correlation in scripted sessions is a simulation of verification, so verified is null in every row.",
+    "Usage in the pilot came from a simulated meter. It is reported separately and never as credits.",
+    "Counts are exact for finite synthetic domains. Variants of one fixture are dependent. No interval is claimed.",
+    "The trusted index is local state. It detects later edits but cannot prove remote authenticity.",
+    "No result here establishes adoption, a production error bound or a causal cost reduction."
+  ],
+  "live_status": "NOT RUN",
+  "metrics": {
+    "analysis": "lab-14-analysis-v1",
+    "denominators": {
+      "controls": "two controls reported outside task denominators",
+      "paired_difference_pp": "candidate minus baseline accepted, over pairs, in percentage points",
+      "task_acceptance": "accepted tasks over assigned tasks per family and arm; controls excluded"
+    },
+    "live": {
+      "dispatched_sessions": 0,
+      "granular_rows_suppressed": 0,
+      "status": "NOT RUN"
+    },
+    "pilot": {
+      "accounting": {
+        "control": {
+          "acceptance": {
+            "denominator": 2,
+            "numerator": 2
+          },
+          "accepted": 2,
+          "assignments": 2,
+          "covered_accepted": 0,
+          "covered_credits": null,
+          "credits_per_acceptance": null,
+          "known_credits": null,
+          "metered_assignments": 0,
+          "missing_reasons": {
+            "covered_credits": "offline: no live meter",
+            "credits_per_acceptance": "undefined: no fully metered accepted assignment",
+            "known_credits": "offline: no live meter"
+          },
+          "partial_assignments": 0,
+          "unmetered_assignments": 2
+        },
+        "freshness/baseline": {
+          "acceptance": {
+            "denominator": 2,
+            "numerator": 2
+          },
+          "accepted": 2,
+          "assignments": 2,
+          "covered_accepted": 0,
+          "covered_credits": null,
+          "credits_per_acceptance": null,
+          "known_credits": null,
+          "metered_assignments": 0,
+          "missing_reasons": {
+            "covered_credits": "offline: no live meter",
+            "credits_per_acceptance": "undefined: no fully metered accepted assignment",
+            "known_credits": "offline: no live meter"
+          },
+          "partial_assignments": 0,
+          "unmetered_assignments": 2
+        },
+        "freshness/candidate": {
+          "acceptance": {
+            "denominator": 2,
+            "numerator": 2
+          },
+          "accepted": 2,
+          "assignments": 2,
+          "covered_accepted": 0,
+          "covered_credits": null,
+          "credits_per_acceptance": null,
+          "known_credits": null,
+          "metered_assignments": 0,
+          "missing_reasons": {
+            "covered_credits": "offline: no live meter",
+            "credits_per_acceptance": "undefined: no fully metered accepted assignment",
+            "known_credits": "offline: no live meter"
+          },
+          "partial_assignments": 0,
+          "unmetered_assignments": 2
+        },
+        "projection/baseline": {
+          "acceptance": {
+            "denominator": 2,
+            "numerator": 2
+          },
+          "accepted": 2,
+          "assignments": 2,
+          "covered_accepted": 0,
+          "covered_credits": null,
+          "credits_per_acceptance": null,
+          "known_credits": null,
+          "metered_assignments": 0,
+          "missing_reasons": {
+            "covered_credits": "offline: no live meter",
+            "credits_per_acceptance": "undefined: no fully metered accepted assignment",
+            "known_credits": "offline: no live meter"
+          },
+          "partial_assignments": 0,
+          "unmetered_assignments": 2
+        },
+        "projection/candidate": {
+          "acceptance": {
+            "denominator": 2,
+            "numerator": 2
+          },
+          "accepted": 2,
+          "assignments": 2,
+          "covered_accepted": 0,
+          "covered_credits": null,
+          "credits_per_acceptance": null,
+          "known_credits": null,
+          "metered_assignments": 0,
+          "missing_reasons": {
+            "covered_credits": "offline: no live meter",
+            "credits_per_acceptance": "undefined: no fully metered accepted assignment",
+            "known_credits": "offline: no live meter"
+          },
+          "partial_assignments": 0,
+          "unmetered_assignments": 2
+        }
+      },
+      "assignments": 10,
+      "controls": {
+        "invalid_control": "accepted",
+        "positive_control": "accepted"
+      },
+      "families": {
+        "freshness": {
+          "arms": {
+            "baseline": {
+              "accepted": 2,
+              "assigned": 2,
+              "bounded_reads": 0,
+              "calls": 2,
+              "full_reads": 2,
+              "images": 0,
+              "scan_rows": 128,
+              "unstarted": 0
+            },
+            "candidate": {
+              "accepted": 2,
+              "assigned": 2,
+              "bounded_reads": 0,
+              "calls": 2,
+              "full_reads": 1,
+              "images": 146,
+              "scan_rows": 32,
+              "unstarted": 0
+            }
+          },
+          "baseline_cost": 128,
+          "candidate_cost": 178,
+          "cost_measure": "images_plus_scan_rows",
+          "discordant_baseline_only": 0,
+          "discordant_candidate_only": 0,
+          "graded_pairs": 2,
+          "paired_difference_pp": 0.0,
+          "recommended": "no"
+        },
+        "projection": {
+          "arms": {
+            "baseline": {
+              "accepted": 2,
+              "assigned": 2,
+              "bounded_reads": 0,
+              "calls": 2,
+              "full_reads": 2,
+              "images": 0,
+              "scan_rows": 8,
+              "unstarted": 0
+            },
+            "candidate": {
+              "accepted": 2,
+              "assigned": 2,
+              "bounded_reads": 2,
+              "calls": 4,
+              "full_reads": 2,
+              "images": 0,
+              "scan_rows": 8,
+              "unstarted": 0
+            }
+          },
+          "baseline_cost": 2,
+          "candidate_cost": 2,
+          "cost_measure": "full_reads",
+          "discordant_baseline_only": 0,
+          "discordant_candidate_only": 0,
+          "graded_pairs": 2,
+          "paired_difference_pp": 0.0,
+          "recommended": "no"
+        }
+      },
+      "first_attempt_accepted": 8,
+      "gates": {
+        "correlation": "pass",
+        "dispositions": "pass",
+        "invalid_range": "pass",
+        "no_candidate_only_loss": "pass",
+        "no_false_completeness": "pass",
+        "no_stale_acceptance": "pass",
+        "positive_canary": "pass"
+      },
+      "pending_bounds": {
+        "denominator": 8,
+        "lower": 8,
+        "pending": 0,
+        "upper": 8
+      },
+      "simulated_meter": {
+        "controls": 2,
+        "tasks": 8,
+        "total": 10,
+        "units": "simulated-credits"
+      },
+      "status": "NEGATIVE",
+      "tasks": 8,
+      "terminal_accepted": 8
+    },
+    "sources": {
+      "paper_revision": "b8a67ace4a2f7945448a6043bb35df641b88977d",
+      "plan_commit": "7985c4b5203828ef5cff94b9e7035e2f5bec3c18",
+      "plan_sha256": "7721926e52b8fe12d01edcb973f270a82668a6d4478713b27f3d34720fb4b0b1",
+      "stage_revisions": {
+        "00-bootstrap": "71bdec409640c991617a81b527e953d6bbd49118",
+        "01-oracle": "71bdec409640c991617a81b527e953d6bbd49118",
+        "02-synthesis": "71bdec409640c991617a81b527e953d6bbd49118",
+        "03-expansion": "71bdec409640c991617a81b527e953d6bbd49118",
+        "04-freshness": "71bdec409640c991617a81b527e953d6bbd49118",
+        "05-acp": "4af3751c7a91a04a20d39d7aec2b823f9d01b556",
+        "06-claims": "3856e0b0702a4311f68dd90168c17cca18c5d9ae",
+        "07-compaction": "1d5d95789d63bc178cef2dad5286f38c1eae703d",
+        "08-routing": "267f715e5b0bec6cb9c15bebdcbd9fdecdb2d475",
+        "09-delegation": "76c4a629be2c4cb6d51fa1725735065fdbeeb87b",
+        "10-specs": "0da65d7348c41c0d1550a751a1233d8bd7bc9665",
+        "11-context": "a89a9bafe9ef5eab411aa0ddb321ef53a38e7661",
+        "12-handoff": "52df7a391b84dcb372847ff806f0e29ba65baa67",
+        "13-pilot": "74ca6d57624e27f6cd1601f5ac706ac7bab6ba94"
+      }
+    },
+    "suppression": {
+      "live_rows": "none exist",
+      "prompts_traces_payloads": "never published",
+      "simulated_credits": "withheld from the credits field"
+    },
+    "techniques": [
+      {
+        "decision": "PASS",
+        "denominator": 20,
+        "evidence_type": "deterministic offline",
+        "numerator": 20,
+        "stage": "00-bootstrap",
+        "technique": "evidence_integrity"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 24,
+        "evidence_type": "deterministic offline",
+        "numerator": 24,
+        "stage": "01-oracle",
+        "technique": "field_grader"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 1500,
+        "evidence_type": "deterministic offline",
+        "numerator": 1500,
+        "stage": "02-synthesis",
+        "technique": "sufficient_view"
+      },
+      {
+        "decision": "NEGATIVE",
+        "denominator": 69901,
+        "evidence_type": "direct MCP",
+        "numerator": 132981,
+        "stage": "03-expansion",
+        "technique": "conditional_expansion"
+      },
+      {
+        "decision": "NEGATIVE",
+        "denominator": 9022,
+        "evidence_type": "deterministic offline",
+        "numerator": 8864,
+        "stage": "04-freshness",
+        "technique": "membership_reuse"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 26,
+        "evidence_type": "scripted",
+        "numerator": 26,
+        "stage": "05-acp",
+        "technique": "acp_receipts"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 14,
+        "evidence_type": "deterministic offline",
+        "numerator": 0,
+        "stage": "06-claims",
+        "technique": "claim_gate"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 15,
+        "evidence_type": "simulated",
+        "numerator": 15,
+        "stage": "07-compaction",
+        "technique": "obligation_ledger"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 6,
+        "evidence_type": "deterministic offline",
+        "numerator": 6,
+        "stage": "08-routing",
+        "technique": "tool_descriptions"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 24,
+        "evidence_type": "scripted",
+        "numerator": 18,
+        "stage": "09-delegation",
+        "technique": "evidence_delegation"
+      },
+      {
+        "decision": "PASS",
+        "denominator": 4,
+        "evidence_type": "deterministic offline",
+        "numerator": 4,
+        "stage": "10-specs",
+        "technique": "ears_interactions"
+      },
+      {
+        "decision": "NEGATIVE",
+        "denominator": 6,
+        "evidence_type": "deterministic offline",
+        "numerator": 2,
+        "stage": "11-context",
+        "technique": "context_omission"
+      },
+      {
+        "decision": "NEGATIVE",
+        "denominator": 3082,
+        "evidence_type": "scripted",
+        "numerator": 4842,
+        "stage": "12-handoff",
+        "technique": "handoff_packet"
+      },
+      {
+        "decision": "NEGATIVE",
+        "denominator": 7,
+        "evidence_type": "scripted",
+        "numerator": 7,
+        "stage": "13-pilot",
+        "technique": "pilot_protocol"
+      }
+    ],
+    "uncertainty": "exact finite counts and descriptive paired tables; no intervals",
+    "verification": {
+      "reason": "scripted receipt correlation is a simulation",
+      "verified_rows": 0
+    }
+  },
+  "next_command": null,
+  "revision": "7ad336cbdb146fdbbcfa0d251f91405229eb1467",
+  "run_id": "lab-002",
+  "schema_version": 1,
+  "stage": "14-analysis",
+  "status": "PASS"
+}
