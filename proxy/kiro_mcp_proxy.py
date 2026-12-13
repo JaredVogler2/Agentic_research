@@ -21,6 +21,7 @@ Limits: HTTP upstreams support static headers only. OAuth is not supported.
 """
 import argparse
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -509,10 +510,12 @@ def clamp_args(args, pol, tool_schema):
 # ---------------------------------------------------------------- proxy
 
 class Proxy(object):
-    def __init__(self, cfg, stats_file=None):
+    def __init__(self, cfg, stats_file=None, events_file=None):
         self.cfg = cfg
         self.policy = cfg["policy"]
         self.stats_file = stats_file
+        self.events_file = events_file
+        self.telemetry_context = cfg.get("telemetry_context") or {}
         self.stats_lock = threading.Lock()
         self.out_lock = threading.Lock()
         self.upstreams = {}
@@ -626,12 +629,47 @@ class Proxy(object):
         return any(fnmatch.fnmatchcase(name, p) or fnmatch.fnmatchcase(tool.get("name", ""), p)
                    for p in self.policy.get("describe_allow_tools") or [])
 
+    def emit_event(self, event):
+        if not self.events_file:
+            return
+        payload = dict(self.telemetry_context)
+        payload.update(event)
+        line = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        with self.stats_lock:
+            try:
+                with open(self.events_file, "a", encoding="utf-8") as fh:
+                    fh.write(line + "\n")
+            except OSError as exc:
+                log("event telemetry write failed: %s" % exc)
+
+    def response_observation(self, result, policy):
+        observed = {"source_reported_total": None, "fetched_rows": None, "fetched_text_characters": None}
+        for block in result.get("content") or []:
+            if not isinstance(block, dict) or block.get("type") != "text" or not isinstance(block.get("text"), str):
+                continue
+            text = block["text"]
+            observed["fetched_text_characters"] = len(text)
+            try:
+                data = json.loads(text)
+            except ValueError:
+                continue
+            rows, _ = find_rows(data, policy.get("row_keys") or DEFAULT_POLICY["row_keys"])
+            if rows is not None:
+                observed["fetched_rows"] = len(rows)
+            if isinstance(data, dict) and isinstance(data.get("total"), int):
+                observed["source_reported_total"] = data["total"]
+            break
+        return observed
+
     def call_tool(self, name, args):
         """Return an MCP tools/call result, or raise KeyError for an unknown tool."""
+        public_name = name
         describe = None
+        purpose = "tool_call"
         if name.startswith("describe_") and name[len("describe_"):] in self.upstreams and self.policy["describe_tools"]:
             target = (args or {}).get("tool", "")
             describe = True
+            purpose = "schema_describe_read"
             args = (args or {}).get("arguments") or {}
             name = target
         self.ensure_tools()
@@ -641,22 +679,66 @@ class Proxy(object):
             raise KeyError(name)
         upstream, tool = entry
         pol = policy_for(self.policy, name, tool["name"], self.overrides())
+        call_id = str(uuid.uuid4())
+        started = time.monotonic()
+        original_args = dict(args or {})
         if describe and not self.describe_ok(name, tool):
             res = {"content": [{"type": "text", "text": "kiro-mcp-proxy: %s is not marked read-only "
                                 "(readOnlyHint) or listed in describe_allow_tools; call it directly instead" % name}],
                    "isError": True}
             self.record(name, 0, len(res["content"][0]["text"]), False)
+            self.emit_event({"event": "completed", "call_id": call_id, "tool": name, "public_tool": public_name,
+                             "purpose": purpose, "outcome": "rejected", "elapsed_ms": (time.monotonic() - started) * 1000})
             return res
         if describe:
             pol = dict(pol, schema_only=True)
-        sent = clamp_args(args, pol, tool.get("inputSchema"))
+        sent = clamp_args(original_args, pol, tool.get("inputSchema"))
+        page_keys = pol.get("clamp_args") or []
+        requested_key = next((key for key in page_keys if key in original_args), None)
+        effective_key = next((key for key in page_keys if key in sent), None)
+        requested_size = original_args.get(requested_key) if requested_key else None
+        effective_size = sent.get(effective_key) if effective_key else None
+        if requested_key is None and effective_key is not None:
+            clamp_state = "omitted_injected"
+        elif requested_size != effective_size:
+            clamp_state = "clamped"
+        elif requested_key is not None:
+            clamp_state = "preserved"
+        else:
+            clamp_state = "not_applicable"
+        query_fingerprint = hashlib.sha256(json.dumps(original_args, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        self.emit_event({"event": "issued", "call_id": call_id, "tool": name, "public_tool": public_name,
+                         "upstream": upstream, "upstream_tool": tool["name"], "purpose": purpose,
+                         "query_fingerprint": query_fingerprint, "requested_page_size": requested_size,
+                         "effective_page_size": effective_size, "page_size_state": clamp_state})
+        outcome = "success"
         try:
             res = self.upstreams[upstream].request("tools/call", {"name": tool["name"], "arguments": sent})
         except UpstreamError as exc:
             log(str(exc))
+            outcome = "upstream_error"
             res = {"content": [{"type": "text", "text": "kiro-mcp-proxy: %s" % exc}], "isError": True}
+        observation = self.response_observation(res, pol)
+        if res.get("isError") is True and outcome == "success":
+            outcome = "tool_error"
         bounded, raw, ret, trunc = bound_result(res, pol)
         self.record(name, raw, ret, trunc)
+        coverage = "unknown"
+        coverage_reason = "source did not report a total or terminal cursor"
+        if observation["source_reported_total"] is not None and observation["fetched_rows"] is not None:
+            if observation["fetched_rows"] >= observation["source_reported_total"]:
+                coverage, coverage_reason = "complete", "returned rows cover source-reported total"
+            else:
+                coverage, coverage_reason = "partial", "returned rows are fewer than source-reported total"
+        self.emit_event({"event": "completed", "call_id": call_id, "tool": name, "public_tool": public_name,
+                         "upstream": upstream, "upstream_tool": tool["name"], "purpose": purpose,
+                         "query_fingerprint": query_fingerprint, "requested_page_size": requested_size,
+                         "effective_page_size": effective_size, "page_size_state": clamp_state,
+                         "source_reported_total": observation["source_reported_total"],
+                         "fetched_rows": observation["fetched_rows"], "coverage": coverage,
+                         "coverage_reason": coverage_reason, "fetched_text_characters": observation["fetched_text_characters"],
+                         "raw_chars": raw, "returned_chars": ret, "truncated": trunc,
+                         "outcome": outcome, "elapsed_ms": (time.monotonic() - started) * 1000})
         return bounded
 
     def record(self, tool, raw, ret, trunc):
@@ -736,6 +818,8 @@ def main(argv=None):
                     help="path to proxy config JSON (or env KIRO_MCP_PROXY_CONFIG)")
     ap.add_argument("--stats-file", default=os.environ.get("KIRO_MCP_PROXY_STATS"),
                     help="append per-call JSONL stats (raw_chars, returned_chars, truncated)")
+    ap.add_argument("--events-file", default=os.environ.get("KIRO_MCP_PROXY_EVENTS"),
+                    help="append opt-in issued/completed experiment telemetry as JSONL")
     ap.add_argument("--version", action="version", version="kiro-mcp-proxy " + VERSION)
     args = ap.parse_args(argv)
     if not args.config:
@@ -750,7 +834,7 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8")
-    proxy = Proxy(cfg, args.stats_file)
+    proxy = Proxy(cfg, args.stats_file, args.events_file)
     proxy.serve(sys.stdin)
     return 0
 

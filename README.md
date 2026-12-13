@@ -19,7 +19,10 @@ Research and ready-to-adopt configuration for using [Kiro](https://kiro.dev) and
 | `docs/distribution.md` | Deploying to many machines and accounts, IDE versus CLI, env vars per OS, upgrade and uninstall |
 | `installers/` | `install.sh`, `install.ps1` (idempotent, backup, manifest, `--dry-run`, `--uninstall`), `sync.sh`/`sync.ps1`, `build_power.py` |
 | `power/kiro-agentic-research/` | Generated Kiro Power: skills, steering, disabled proxy MCP entry. No hooks (use the installer) |
-| `docs/measurement-plan.md`, `benchmark/` | Benchmark plan for baseline vs optimized setups (credits, context, quality), prompts, rubric, CSV template, `summarize.py`, `audit_context.py`. No results measured yet |
+| `docs/measurement-plan.md`, `benchmark/` | Benchmark plan for baseline vs optimized setups (credits, context, quality), prompts, rubric, CSV template, `summarize.py`, `audit_context.py`, and `evidence_budget.py`. The evidence-budget experiment has synthetic results; live Kiro credit and quality results remain unmeasured |
+| `docs/research/evidence-budgeted-progressive-disclosure.md` | Research paper and implemented methodology for minimizing disclosed context while preserving required evidence, with canonical harness manifests and hash-linked receipts |
+| `docs/research/validation-results/` | Sanitized review package with the offline report, compact summary, reproduction commands, adversarial review checklist and explicit live limitations |
+| `benchmark/artifacts/` | Reproducible synthetic experiment output, receipt stream, and Kiro configuration manifest |
 | `docs/notes/` | Working state and large outputs for agents (plan, findings), no secrets or row-level data |
 | `.kiro/steering/` | product, tech, structure, security, MCP usage, context hygiene (always), SQL conventions and SQL gotchas (`*.sql`), GitLab gotchas (GitLab CI files), GitLab workflow (auto) |
 | `.kiro/hooks/` | SQL write guard (MCP and shell), secret and sensitive path guard, validate on save, SQL review, docs sync, context reload, manual post-change review, plus `scripts/` |

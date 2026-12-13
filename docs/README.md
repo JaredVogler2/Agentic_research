@@ -7,5 +7,8 @@
 - [Agent harness and context engineering](research/agent-harness-context-engineering.md), from the two PDF reference sources in the repository root
 - [Kiro verification log](research/kiro-verification-log.md), status of each previously unverified Kiro detail
 - [Measurement plan](measurement-plan.md), benchmark for credits, tokens and quality (nothing measured yet)
+- [Evidence-budgeted progressive disclosure](research/evidence-budgeted-progressive-disclosure.md), paper, implementation, synthetic results, and live Kiro study design
+- [Generated evidence-budget findings](research/evidence-budgeted-findings.md), reproducible offline measurements from the implemented method
+- [Independent review package](research/validation-results/README.md), sanitized validation report, summary, reproduction commands, attack checklist, and live limitations
 
-Every claim in these documents links to the page it came from in the Sources section at the bottom. Items marked as unverified were not confirmed in the fetched documentation.
+Externally sourced claims in the research papers link to their sources. Generated findings link to the local implementation, artifacts, and experiment digest. Items marked as unverified were not confirmed in the fetched documentation.

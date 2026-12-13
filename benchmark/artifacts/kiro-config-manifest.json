@@ -1,0 +1,290 @@
+{
+  "config_digest": "32045621a2f2ef2653704767aa3ba9aee6a4a0c2b56032e5380beafa8b546d87",
+  "files": [
+    {
+      "bytes": 1551,
+      "path": ".kiro/agents/gitlab-agent.json",
+      "role": "agent",
+      "sha256": "2090e0555313816cfdbb6d5e03fb09b2db0c8659d57577d223d559d6c8a11bc9"
+    },
+    {
+      "bytes": 1265,
+      "path": ".kiro/agents/reviewer.json",
+      "role": "agent",
+      "sha256": "233478512287041608148feeaeae08a1396fec9c7f6eb2b9eb8680fdb1b75a00"
+    },
+    {
+      "bytes": 1576,
+      "path": ".kiro/agents/sqlserver-analyst.json",
+      "role": "agent",
+      "sha256": "982ca73f4d1bf88ab3d2eb4c633f77f7cf1b8596731cf1be418da73dc61a8f32"
+    },
+    {
+      "bytes": 1635,
+      "path": ".kiro/agents/teradata-analyst.json",
+      "role": "agent",
+      "sha256": "2fa3703b9ac67c08f342a0bde5d3a1fa2db6ba98cd83823e9d88004728bde4f6"
+    },
+    {
+      "bytes": 726,
+      "path": ".kiro/hooks/context-reload.json",
+      "role": "hook",
+      "sha256": "2bdeb383176120d10fdccb30d75f712ff0d871b8dbcb130b045b9972eee8f4f3"
+    },
+    {
+      "bytes": 568,
+      "path": ".kiro/hooks/docs-sync.json",
+      "role": "hook",
+      "sha256": "a0d009484dfba937a79be6a1691a459d226a19f9bed82c6a2e7907845467bd76"
+    },
+    {
+      "bytes": 597,
+      "path": ".kiro/hooks/post-change-review.json",
+      "role": "hook",
+      "sha256": "68ab37057f672f0505c17535e3b5eeaa4ecb315d86c2acd2285aaf3b88fc09e0"
+    },
+    {
+      "bytes": 492,
+      "path": ".kiro/hooks/scripts/print_notes.py",
+      "role": "hook",
+      "sha256": "68dbbd3e41868d82be476ddcb63788c5993dc0689cbaaf27e15a7f526e072400"
+    },
+    {
+      "bytes": 3000,
+      "path": ".kiro/hooks/scripts/secret_guard.py",
+      "role": "hook",
+      "sha256": "06029d124daf771958ed974b6cae4d632e75d5a42303cd14f7350f40e58fab59"
+    },
+    {
+      "bytes": 3180,
+      "path": ".kiro/hooks/scripts/sql_guard.py",
+      "role": "hook",
+      "sha256": "c84b900374ff74e89a274fa1be0110a8485aa643b990e366a92f43a687c91354"
+    },
+    {
+      "bytes": 1836,
+      "path": ".kiro/hooks/scripts/validate_config.py",
+      "role": "hook",
+      "sha256": "af1b79197b6b26f5c929c67ac2cfb6aaa9d8c71745a8c5964e01376216d23ed3"
+    },
+    {
+      "bytes": 1007,
+      "path": ".kiro/hooks/secret-guard.json",
+      "role": "hook",
+      "sha256": "181808920aece7463da0f3b2c200fa59053423e065f2198cbbbdf30f72c1ec99"
+    },
+    {
+      "bytes": 583,
+      "path": ".kiro/hooks/sql-review-on-save.json",
+      "role": "hook",
+      "sha256": "29d6ff5d0d0903efee3be3e8528df6151a5cd8e20b34816199660aae00b42df9"
+    },
+    {
+      "bytes": 1069,
+      "path": ".kiro/hooks/sql-write-guard.json",
+      "role": "hook",
+      "sha256": "e51fc52e45aa96fc2aa3f2a99571c158d375ec1395e4bc904caac42deb877361"
+    },
+    {
+      "bytes": 373,
+      "path": ".kiro/hooks/validate-on-save.json",
+      "role": "hook",
+      "sha256": "d586425e3e1ff82e32d78ff712d509390b3ec50cebe0c6c559ca6f73dfad6779"
+    },
+    {
+      "bytes": 1158,
+      "path": ".kiro/settings/mcp.json",
+      "role": "mcp-settings",
+      "sha256": "d1e8b800dd0738e8f6634eaa1833fc3bb904c1b2b84cfd6d54f8d128a24d464e"
+    },
+    {
+      "bytes": 416,
+      "path": ".kiro/settings/mcp.proxy.example.json",
+      "role": "mcp-settings-example",
+      "sha256": "9593cc50a9caa2c3415e4a2074db8aba168bf46c43f77eb22b5a5e4b8be08269"
+    },
+    {
+      "bytes": 899,
+      "path": ".kiro/skills/gitlab-mr-review/SKILL.md",
+      "role": "skill",
+      "sha256": "b0b1d6649ff41739e2167e83baebe95864037f239f370e02944042027bac6465"
+    },
+    {
+      "bytes": 1411,
+      "path": ".kiro/skills/mcp-server-onboarding/SKILL.md",
+      "role": "skill",
+      "sha256": "f450e9e1702abcad480332201f007c0147445e45dd24d97db88d206798d70817"
+    },
+    {
+      "bytes": 1006,
+      "path": ".kiro/skills/sqlserver-query-tuning/SKILL.md",
+      "role": "skill",
+      "sha256": "920f49e4ae0bf3eb01eb3ef9377a5604173b68a8f92e443517a1decca385ca51"
+    },
+    {
+      "bytes": 1065,
+      "path": ".kiro/skills/teradata-query-optimization/SKILL.md",
+      "role": "skill",
+      "sha256": "ce59ca3ee68a65cf727c26271250966bd8b398c2bfb6907f5e5981cb488fd99b"
+    },
+    {
+      "bytes": 1101,
+      "path": ".kiro/steering/context-hygiene.md",
+      "role": "steering",
+      "sha256": "4880076c04b093fd657f4db22a0a622948081027e966608a1919abef4ea5955a"
+    },
+    {
+      "bytes": 710,
+      "path": ".kiro/steering/gitlab-gotchas.md",
+      "role": "steering",
+      "sha256": "c1b4f6804c4bdbb2357fa8ae8cea79cae22b981332881600afcc0b16544dddd6"
+    },
+    {
+      "bytes": 1176,
+      "path": ".kiro/steering/gitlab-workflow.md",
+      "role": "steering",
+      "sha256": "df725399194c5837ff18a1c1708cd45cf311eed3689bbe587c589502d2621f7a"
+    },
+    {
+      "bytes": 1733,
+      "path": ".kiro/steering/mcp-usage.md",
+      "role": "steering",
+      "sha256": "5d1610def506f0fbc55b988ed945202389b8d9b619371811a407f140084c62cd"
+    },
+    {
+      "bytes": 542,
+      "path": ".kiro/steering/product.md",
+      "role": "steering",
+      "sha256": "802f724f0d86a824f88c0fc9ad674f3424e38eb76e3f359d7014c9dc18f63686"
+    },
+    {
+      "bytes": 1702,
+      "path": ".kiro/steering/security.md",
+      "role": "steering",
+      "sha256": "640034cd4ff9eec162fd85ab4beec2beb94551f7c533da7f974819930223f0ff"
+    },
+    {
+      "bytes": 1616,
+      "path": ".kiro/steering/sql-conventions.md",
+      "role": "steering",
+      "sha256": "9475b2d1fa01505cdd8eba121c6122ee7c75e5435f6a7d22f125514dda1bcd21"
+    },
+    {
+      "bytes": 801,
+      "path": ".kiro/steering/sql-gotchas.md",
+      "role": "steering",
+      "sha256": "74e9197c39a8bd714d3f1af08ca4837ec6f5b65d734bccfcba6c4d899982ff16"
+    },
+    {
+      "bytes": 728,
+      "path": ".kiro/steering/structure.md",
+      "role": "steering",
+      "sha256": "6db764571d201707d130dad35e497b5377acfe0b3db87c1001bcc4893dc27fa9"
+    },
+    {
+      "bytes": 732,
+      "path": ".kiro/steering/tech.md",
+      "role": "steering",
+      "sha256": "59133e72011945d127d31bdd54351362b26f1265f32bad029574c9d706132f7c"
+    },
+    {
+      "bytes": 30209,
+      "path": "proxy/kiro_mcp_proxy.py",
+      "role": "proxy-implementation",
+      "sha256": "c0dce762e87c66a2fb2cab8fae28748da2ddd39dc4b49a1b19397ad3e0481240"
+    },
+    {
+      "bytes": 1136,
+      "path": "proxy/proxy.example.json",
+      "role": "proxy-policy-example",
+      "sha256": "f946a7202a80018d38e89624d568e0d5946ac1ca74f28810e8aefcecaa0db31d"
+    }
+  ],
+  "findings": [
+    {
+      "code": "proxied-sql-hook-gap",
+      "level": "warning",
+      "message": "The example proxy policy can expose SQL upstreams, but no SQL guard matcher covers @bounded. Add it before enabling proxied SQL.",
+      "paths": [
+        ".kiro/hooks/sql-write-guard.json",
+        ".kiro/settings/mcp.proxy.example.json",
+        "proxy/proxy.example.json"
+      ]
+    }
+  ],
+  "inventory": {
+    "agent_selectors": {
+      ".kiro/agents/gitlab-agent.json": [
+        "gitlab"
+      ],
+      ".kiro/agents/reviewer.json": [],
+      ".kiro/agents/sqlserver-analyst.json": [
+        "sqlserver"
+      ],
+      ".kiro/agents/teradata-analyst.json": [
+        "teradata"
+      ]
+    },
+    "enabled_servers": [],
+    "environment_variable_names": [
+      "GITLAB_TOKEN",
+      "MSSQL_CONNECTION_STRING",
+      "TERADATA_DATABASE_URI"
+    ],
+    "example_proxy_upstreams": [
+      "gitlab",
+      "sqlserver",
+      "teradata"
+    ],
+    "example_server_declarations": [
+      "bounded"
+    ],
+    "hook_matchers": {
+      ".kiro/hooks/context-reload.json": [],
+      ".kiro/hooks/docs-sync.json": [
+        "\\.kiro/(steering|agents|skills|hooks|settings)/"
+      ],
+      ".kiro/hooks/post-change-review.json": [],
+      ".kiro/hooks/secret-guard.json": [
+        "read",
+        "shell",
+        "write"
+      ],
+      ".kiro/hooks/sql-review-on-save.json": [
+        "\\.sql$"
+      ],
+      ".kiro/hooks/sql-write-guard.json": [
+        "@sqlserver",
+        "@teradata",
+        "shell"
+      ],
+      ".kiro/hooks/validate-on-save.json": [
+        "\\.(json|md)$"
+      ]
+    },
+    "non_example_server_declarations": [
+      "gitlab",
+      "gitlab-write",
+      "sqlserver",
+      "teradata"
+    ],
+    "permission_prefixes": {
+      ".kiro/agents/gitlab-agent.json": [
+        "gitlab"
+      ],
+      ".kiro/agents/reviewer.json": [],
+      ".kiro/agents/sqlserver-analyst.json": [
+        "sqlserver"
+      ],
+      ".kiro/agents/teradata-analyst.json": [
+        "teradata"
+      ]
+    },
+    "proxy_server_names": [
+      "bounded"
+    ]
+  },
+  "kind": "kiro-repository-config-manifest",
+  "schema_version": 1,
+  "scope": "repository files; example files are inventoried separately and runtime user configuration is not captured"
+}

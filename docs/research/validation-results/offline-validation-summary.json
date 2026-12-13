@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "mode": "offline-scripted-public-validation",
+  "stages": {
+    "00-preflight": "PASS",
+    "01-replay": "PASS",
+    "02-verify": "PASS",
+    "03-views": "PASS",
+    "04-metering": "PASS",
+    "05-canary": "PASS",
+    "06-controller": "PASS",
+    "07-trial": "PASS",
+    "08-report": "PASS"
+  },
+  "tests": {
+    "passed": 93,
+    "skipped": 1,
+    "skip_reason": "PowerShell installer test skipped because pwsh is unavailable"
+  },
+  "trial": {
+    "assignments": 52,
+    "attempts": 55,
+    "accepted_including_timeout_passable": 35,
+    "pending_review": 3,
+    "verified_complete_commitments": 45,
+    "independently_rejected_verified_commitments": 10
+  },
+  "primary_offline_comparison": {
+    "matched_tasks": 7,
+    "ordinary_summary_accepted": 6,
+    "exact_with_expansion_accepted": 7,
+    "descriptive_difference_percentage_points": 14.285714285714285,
+    "credit_cost_ratio": null,
+    "interpretation": "offline public diagnostic only"
+  },
+  "accounting": {
+    "kiro_credit_coverage": 0,
+    "credits_per_accepted_assignment": null,
+    "missing_cost_sensitivity": "INCONCLUSIVE"
+  },
+  "live": {
+    "status": "NOT RUN",
+    "reason": "No approved Kiro executable is available and no positive finite budget amount/mode was supplied."
+  },
+  "artifact_digests": {
+    "assignments.json": "fb08e0ab10da4320ef98d8fb9933961af18f11b6fd569942154605441df057d2",
+    "attempts.jsonl": "9f6951b7d37b74921abccaef539f9e2e74d226c7478c61931754a9f39b85f2df",
+    "grades.jsonl": "4696d6f615a918fa6f5ca0ce717dafd1847d48a873716518bd41107a74ff8b25",
+    "manifest.json": "f184b874accc281e77056488748e16b2c58dca7df7daade607041bac8cc27370",
+    "summary.json": "be034c9c3afec2b4238a860b45bbbb86c702b082d794a8574a615201e3c8a7c3"
+  },
+  "decision": "ANOTHER EXPERIMENT",
+  "strongest_conclusion": "The local deterministic evidence validates information-loss counterexamples, independent verification, exact and expandable MCP views, transport correlation, and metering distinctions. It does not establish Kiro credit savings or production coding-agent quality."
+}

@@ -419,3 +419,25 @@ def test_non_ascii_stdin_survives_with_legacy_console_encoding(tmp_path):
     assert b"\r\n" not in out
     last = json.loads(out.decode("utf-8").splitlines()[-1])
     assert json.loads(last["result"]["content"][0]["text"]) == {"q": word}
+
+
+def test_event_telemetry_separates_request_clamp_and_response_bound(start, tmp_path):
+    events = tmp_path / "events.jsonl"
+    s = start(policy={"max_chars": 1000}, extra_args=("--events-file", str(events)))
+    s.call("fake__list_items")
+    s.call("fake__list_items", {"per_page": 5})
+    s.call("fake__big_text")
+    s.close()
+    records = [json.loads(line) for line in events.read_text().splitlines()]
+    completed = [record for record in records if record["event"] == "completed"]
+    assert len(completed) == 3
+    assert completed[0]["page_size_state"] == "omitted_injected"
+    assert completed[0]["effective_page_size"] == 20
+    assert completed[0]["fetched_rows"] == 20
+    assert completed[0]["source_reported_total"] == 1000
+    assert completed[0]["coverage"] == "partial"
+    assert completed[0]["raw_chars"] == completed[0]["returned_chars"] == 829
+    assert completed[1]["page_size_state"] == "preserved"
+    assert completed[1]["effective_page_size"] == 5
+    assert completed[2]["truncated"] is True
+    assert {record["call_id"] for record in records if record["event"] == "issued"} == {record["call_id"] for record in completed}

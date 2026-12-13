@@ -316,7 +316,9 @@ Then connect the proxy in Kiro, call `describe_<upstream>` and a list tool, and 
 
 **Files.** `docs/measurement-plan.md`, `benchmark/prompts/gitlab-mr-review.md`, `benchmark/prompts/sql-read-task.md`, `benchmark/rubric.md`, `benchmark/results.template.csv`, `benchmark/summarize.py` (medians and ranges, never fills missing cells), `benchmark/audit_context.py` (static character counts, chars/4 estimate), `tests/test_benchmark.py`.
 
-**Status.** No credits, tokens or quality scores have been measured. All result cells in `docs/measurement-plan.md` read "to be measured". Treat claims like "the proxy lowers credits" as hypotheses.
+**Status.** No credits, tokens or live Kiro quality scores have been measured. All result cells in `docs/measurement-plan.md` read "to be measured". Treat claims like "the proxy lowers credits" as hypotheses.
+
+**Offline evidence-budget experiment.** `benchmark/evidence_budget.py` adds a canonical harness manifest, semantic configuration checks, evidence contracts, deterministic progressive-disclosure fixtures, and hash-linked receipts. Its generated report is `docs/research/evidence-budgeted-findings.md`, with the method and limitations in `docs/research/evidence-budgeted-progressive-disclosure.md`. Those results measure synthetic serialized characters and evidence preservation, not Kiro tokens, credits, or live task quality.
 
 **Adapt.** Choose your own MR and database for the prompts, record your Kiro version, surface and model per run, use at least 3 runs per variant and 5 or more to compare. Read credits with `/usage` in the CLI. The IDE credit display location was not found.
 

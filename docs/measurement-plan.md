@@ -6,6 +6,8 @@
 
 Find which Kiro setup gives the best review quality for the fewest credits and tokens, by running one fixed task under several setups and recording the same metrics every time.
 
+The complementary [evidence-budgeted progressive-disclosure method](research/evidence-budgeted-progressive-disclosure.md) adds a configuration digest, evidence contracts, hash-linked disclosure receipts, and a deterministic offline gate. Its synthetic character measurements are not Kiro credit or token results; this live measurement plan remains necessary.
+
 ## Hypotheses
 
 These are hypotheses to test, not findings.
