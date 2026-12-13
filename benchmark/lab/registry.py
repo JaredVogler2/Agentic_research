@@ -95,6 +95,11 @@ SPECS = {
         plan="%s/plans/10-specs.md" % LAB_DOCS, requires=("01-oracle", "06-claims", "09-delegation"),
         next_command=_next("context"), tests=("tests/test_lab_specs.py",),
     ),
+    "context": StageSpec(
+        stage="11-context", command="context", measured=SHARED + ("benchmark/lab/context.py",),
+        plan="%s/plans/11-context.md" % LAB_DOCS, requires=("07-compaction", "08-routing", "10-specs"),
+        next_command=_next("handoff"), tests=("tests/test_lab_context.py",),
+    ),
 }
 
 
@@ -133,6 +138,9 @@ def implementation(command):
     if command == "specs":
         from . import specs
         return specs.execute
+    if command == "context":
+        from . import context
+        return context.execute
     raise KeyError(command)
 
 
