@@ -18,6 +18,8 @@ def compact_summary(summary):
         "trial": {
             "assignments": overall.get("assigned"),
             "accepted_including_timeout_passable": overall.get("accepted"),
+            "complete_commitments": verification.get("complete_commitments"),
+            "rejected_complete": verification.get("rejected_complete"),
             "verified_complete_commitments": verification.get("verified_commitments"),
             "independently_rejected_verified_commitments": verification.get("erroneous_verified"),
         },

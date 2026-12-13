@@ -10,7 +10,7 @@ from pathlib import Path
 from .integrity import FILES, execution_matches
 from .oracle import fixture_digest as canonical_fixture_digest, load_fixture
 from .preflight import ACP_REVISION, EXPECTED_BLOBS, git_blob_id
-from .trial import build_manifest as build_trial_manifest, expected_attempt_measurements, independent_grade
+from .trial import build_manifest as build_trial_manifest, expected_attempt_measurements, independent_grade, paired_agreement
 
 REPORT_VERSION = "validation-report-v1"
 
@@ -193,8 +193,8 @@ def behavioral_metrics(assignments, attempts, grades):
     sql = family_metrics("sql-read")
     reviews = family_metrics("gitlab-review")
     patches = family_metrics("coding")
-    verified = [grade for grade in final_grades.values() if grade.get("verified_commitment")]
-    erroneous_verified = [grade for grade in verified if grade.get("accepted") is not True]
+    completed = [grade for grade in final_grades.values() if grade.get("complete_commitment")]
+    rejected = [grade for grade in completed if grade.get("accepted") is False]
 
     def query_summary(selected):
         details = []
@@ -238,17 +238,18 @@ def behavioral_metrics(assignments, attempts, grades):
             "hidden_tests_pass": sum(grade["checks"].get("hidden_tests_pass") is True for grade in patches),
             "blind_accept": sum(grade["checks"].get("blind_review") == "accept" for grade in patches),
             "blind_pending": sum(grade["checks"].get("blind_review") == "pending" for grade in patches),
-            "test_review_agreement": sum(
-                grade["checks"].get("blind_review") != "pending"
-                and (grade["checks"].get("blind_review") == "accept") == bool(grade["checks"].get("hidden_tests_pass"))
-                for grade in patches
-            ),
+            "test_review_agreement": sum(paired_agreement(g["checks"]) is True for g in patches),
+            "paired_decisions": sum(paired_agreement(g["checks"]) is not None for g in patches),
         },
         "verification": {
-            "verified_commitments": len(verified),
-            "erroneous_verified": len(erroneous_verified),
-            "erroneous_rate_conditional": len(erroneous_verified) / len(verified) if verified else None,
-            "verified_among_assignments": len(verified) / len(assignments) if assignments else None,
+            "complete_commitments": len(completed),
+            "rejected_complete": len(rejected),
+            "complete_among_assignments": len(completed) / len(assignments) if assignments else None,
+            "verified_commitments": None,
+            "erroneous_verified": None,
+            "erroneous_rate_conditional": None,
+            "verified_among_assignments": None,
+            "missing_reason": "participants do not declare independent verification",
             "live_zero_error_upper_bound": None,
             "upper_bound_reason": "offline scripted assignments are not independent live observations",
         },
@@ -304,8 +305,8 @@ def operational_metrics(assignments, attempts):
         "visible_characters_median_per_assignment": statistics.median(per_assignment_characters) if per_assignment_characters else None,
         "visible_characters_p90_per_assignment": percentile(per_assignment_characters, 0.90),
         "retry_chains": retry_chains,
-        "repairs_accepted": sum(chain["after"] in {"accepted", "timeout_passable_patch"} for chain in retry_chains),
-        "repairs_introduced_errors": sum(chain["introduced_error"] for chain in retry_chains),
+        "retries_accepted": sum(chain["after"] in {"accepted", "timeout_passable_patch"} for chain in retry_chains),
+        "retries_introduced_errors": sum(chain["introduced_error"] for chain in retry_chains),
         "reviewer_agreement_observed": sum(attempt.get("reviewer_agreement") is not None for attempt in attempts),
         "reviewer_agreement_count": sum(attempt.get("reviewer_agreement") is True for attempt in attempts),
         "accounting_by_outcome": accounting_by_outcome,
@@ -408,7 +409,7 @@ def validate_inputs(trial_dir, fixtures=None):
         if row.get("reviewer_agreement") not in {True, False, None}:
             nested_errors.append("invalid reviewer agreement at index %d" % index)
     for index, row in enumerate(grades):
-        required = {"assignment_key", "attempt_id", "status", "accepted", "grader", "rubric_version", "checks", "artifact_digest", "scope_digest_valid", "participant_input_contains_oracle", "verified_commitment"}
+        required = {"assignment_key", "attempt_id", "status", "accepted", "grader", "rubric_version", "checks", "artifact_digest", "scope_digest_valid", "participant_input_contains_oracle", "complete_commitment"}
         if not required <= set(row) or not isinstance(row.get("checks"), dict):
             nested_errors.append("invalid grade record structure at index %d" % index)
             continue
@@ -416,7 +417,7 @@ def validate_inputs(trial_dir, fixtures=None):
             nested_errors.append("invalid grade status at index %d" % index)
         if not (type(row.get("accepted")) is bool or row.get("accepted") is None):
             nested_errors.append("invalid accepted value at grade %d" % index)
-        for field in ("scope_digest_valid", "participant_input_contains_oracle", "verified_commitment"):
+        for field in ("scope_digest_valid", "participant_input_contains_oracle", "complete_commitment"):
             if not isinstance(row.get(field), bool):
                 nested_errors.append("invalid grade boolean %s at index %d" % (field, index))
     for index, row in enumerate(assignments):
@@ -868,7 +869,7 @@ def build_analysis(fixtures, trial_dir, run_root):
         "gates": gates,
         "decisions": decisions,
         "limitations": [
-            "All assignment outcomes are scripted public-fixture diagnostics, not Kiro performance measurements.",
+            "Elapsed seconds and call counts are placeholders. All assignment outcomes are scripted public-fixture diagnostics, not Kiro performance measurements.",
             "No Kiro credits, provider charges, cache accounting or active human minutes were observed.",
             "One synthetic fixture and repeated transformations do not estimate production risk or between-repository uncertainty.",
             "Pending staff reviews remain unknown and are shown as acceptance ranges.",
@@ -959,11 +960,11 @@ def render_report(analysis):
     patches = behavioral.get("patches", {})
     verification = behavioral.get("verification", {})
     lines += [
-        "- ACP queries: %s graded; %s semantically correct; %s with correct attribution; %s grouping checks passed (%s exact-view claims omitted grouping); %s complete-coverage results; %s freshness confirmations; %s correct structured errors." % (acp_query.get("graded"), acp_query.get("semantic_correct"), acp_query.get("attribution_correct"), acp_query.get("grouping_correct"), acp_query.get("grouping_not_in_claim"), acp_query.get("coverage_complete"), acp_query.get("freshness_confirmed"), acp_query.get("structured_error_correct")),
-        "- SQL queries: %s graded; %s semantically correct; %s with correct row attribution; %s grouping checks passed; %s complete-coverage results; %s freshness confirmations." % (sql_query.get("graded"), sql_query.get("semantic_correct"), sql_query.get("attribution_correct"), sql_query.get("grouping_correct"), sql_query.get("coverage_complete"), sql_query.get("freshness_confirmed")),
+        "- ACP queries: %s graded; %s semantically correct; %s with correct attribution; %s grouping checks passed (%s without a grouping check, including errors and partial answers); %s complete-coverage results; %s freshness confirmations; %s correct structured errors." % (acp_query.get("graded"), acp_query.get("semantic_correct"), acp_query.get("attribution_correct"), acp_query.get("grouping_correct"), acp_query.get("grouping_not_in_claim"), acp_query.get("coverage_complete"), acp_query.get("freshness_confirmed"), acp_query.get("structured_error_correct")),
+        "- SQL queries: %s graded, %s semantically correct, %s with correct row attribution and %s matching snapshot labels. Grouping and page coverage unavailable." % (sql_query.get("graded"), sql_query.get("semantic_correct"), sql_query.get("attribution_correct"), sql_query.get("freshness_confirmed")),
         "- Reviews: %s graded; %s seeded findings recalled; %s false findings; %s correct citation outcomes." % (review.get("graded"), review.get("seeded_findings_recalled"), review.get("false_findings"), review.get("correct_citations")),
         "- Patches: %s graded; %s protected public-interface test passes; %s diff-only reviewer accepts; %s reviews pending." % (patches.get("graded"), patches.get("hidden_tests_pass"), patches.get("blind_accept"), patches.get("blind_pending")),
-        "- Verified commitments: %s; erroneous verified: %s; verified among assignments: %s. No live zero-error upper bound is reported." % (verification.get("verified_commitments"), verification.get("erroneous_verified"), fmt_pct(verification.get("verified_among_assignments"))),
+        "- Participants marked %s outputs complete (%s of assignments), including stopped patches. Graders rejected %s of these. Verification declarations and their error rate are unavailable." % (verification.get("complete_commitments"), fmt_pct(verification.get("complete_among_assignments")), verification.get("rejected_complete")),
         "",
         "## Operational diagnostics",
         "",
@@ -973,9 +974,9 @@ def render_report(analysis):
         "- Assigned cache-state strata (cache behavior itself was not observed): `%s`." % json.dumps(operational.get("assigned_cache_state"), sort_keys=True),
         "- Assignment-order outcomes: `%s`." % json.dumps(operational.get("order_in_block"), sort_keys=True),
         "- Models: `%s`; surfaces: `%s`; runtime drift observed: `%s`." % (operational.get("model_versions"), operational.get("surfaces"), operational.get("runtime_drift_observed")),
-        "- Expansions: %s assignments (%s); retries: %s; repairs: %s accepted and %s introduced errors." % (operational.get("expansion_assignments"), fmt_pct(operational.get("expansion_frequency")), operational.get("retry_attempts"), operational.get("repairs_accepted"), operational.get("repairs_introduced_errors")),
-        "- Per-assignment calls median/p90: %s/%s; recovery reads: %s/%s; visible characters: %s/%s." % (operational.get("calls_median_per_assignment"), operational.get("calls_p90_per_assignment"), operational.get("recovery_reads_median_per_assignment"), operational.get("recovery_reads_p90_per_assignment"), operational.get("visible_characters_median_per_assignment"), operational.get("visible_characters_p90_per_assignment")),
-        "- Reviewer agreement: %s of %s observed decisions; accounting coverage by outcome remains in machine-readable `summary.json`." % (operational.get("reviewer_agreement_count"), operational.get("reviewer_agreement_observed")),
+        "- Expansions: %s assignments (%s); retries: %s; retry chains: %s accepted and %s introduced errors." % (operational.get("expansion_assignments"), fmt_pct(operational.get("expansion_frequency")), operational.get("retry_attempts"), operational.get("retries_accepted"), operational.get("retries_introduced_errors")),
+        "- Scripted per-assignment calls median/p90: %s/%s; recovery reads: %s/%s; visible characters: %s/%s." % (operational.get("calls_median_per_assignment"), operational.get("calls_p90_per_assignment"), operational.get("recovery_reads_median_per_assignment"), operational.get("recovery_reads_p90_per_assignment"), operational.get("visible_characters_median_per_assignment"), operational.get("visible_characters_p90_per_assignment")),
+        "- Test and scripted reviewer agreement: %s of %s observed decisions; accounting coverage by outcome remains in machine-readable `summary.json`." % (operational.get("reviewer_agreement_count"), operational.get("reviewer_agreement_observed")),
         "",
         "## Controller and handoff",
         "",
