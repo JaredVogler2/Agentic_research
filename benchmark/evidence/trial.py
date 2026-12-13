@@ -549,7 +549,6 @@ def run_trial(fixtures, out, seed=DEFAULT_SEED, live=False, plan=None, budget_cr
         "schema_version": 1,
         "status": "PASS",
         "mode": "offline-scripted-public-validation",
-        "measurement_limits": "Scripted elapsed seconds, calls, recoveries and scope. No verification declaration.",
         "manifest_digest": manifest["manifest_digest"],
         "assignment_count": len(assignments),
         "attempt_count": len(attempts),
