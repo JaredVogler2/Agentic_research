@@ -179,6 +179,8 @@ def consume_pager(pager):
     cursor = None
     seen = set()
     snapshots = set()
+    identities = set()
+    totals = set()
     rows = []
     events = []
     while True:
@@ -189,16 +191,34 @@ def consume_pager(pager):
         except RuntimeError as exc:
             events.append({"event": "failed", "cursor": cursor, "error": str(exc)})
             return {"status": "failed", "complete": False, "reason": str(exc), "rows": rows, "events": events}
-        events.append({"event": "completed", "cursor": cursor, "snapshot": page.get("snapshot"), "rows": len(page.get("rows") or [])})
-        snapshots.add(page.get("snapshot"))
+        page_rows = page.get("rows")
+        snapshot = page.get("snapshot")
+        total = page.get("total")
+        events.append({"event": "completed", "cursor": cursor, "snapshot": snapshot,
+                       "rows": len(page_rows) if isinstance(page_rows, list) else None})
+        if (not isinstance(snapshot, str) or not snapshot or not isinstance(page_rows, list)
+                or "next_cursor" not in page or page.get("isError", False) is not False
+                or (total is not None and (type(total) is not int or total < 0))):
+            return {"status": "invalid", "complete": False, "reason": "invalid page fields", "rows": rows, "events": events}
+        totals.add(total)
+        if len(totals) > 1:
+            return {"status": "invalid", "complete": False, "reason": "page totals differ", "rows": rows, "events": events}
+        snapshots.add(snapshot)
         if len(snapshots) > 1:
             return {"status": "invalid", "complete": False, "reason": "page revisions differ", "rows": rows, "events": events}
-        rows.extend(page.get("rows") or [])
-        next_cursor = page.get("next_cursor")
+        for row in page_rows:
+            key = row.get("id", row.get("job_id")) if isinstance(row, dict) else None
+            if type(key) not in (str, int) or key == "" or key in identities:
+                return {"status": "invalid", "complete": False, "reason": "invalid or duplicate row ID", "rows": rows, "events": events}
+            identities.add(key)
+        rows.extend(page_rows)
+        next_cursor = page["next_cursor"]
+        if ("has_more" in page and page["has_more"] is not (next_cursor is not None)
+                or next_cursor is not None and (type(next_cursor) not in (str, int) or not next_cursor)):
+            return {"status": "invalid", "complete": False, "reason": "invalid continuation", "rows": rows, "events": events}
         if next_cursor is None:
-            total = page.get("total")
             documented = page.get("terminal_documented")
-            if total is None or not documented or len(rows) < total:
+            if total is None or documented is not True or len(rows) != total:
                 return {"status": "partial", "complete": False, "reason": "coverage cannot be established", "rows": rows, "events": events}
             return {"status": "complete", "complete": True, "reason": "documented terminal page covers total", "rows": rows, "events": events}
         if next_cursor in seen:
