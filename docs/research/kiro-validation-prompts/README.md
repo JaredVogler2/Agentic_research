@@ -1,6 +1,6 @@
 # Build and validate evidence-preserving tools for Kiro
 
-Use these nine prompts in a coding-capable Kiro session opened at the root of `Agentic_research`. The project starts with the paper’s four reproducible failures, builds a tool and an independent grader, then tests whether the change improves the cost of **accepted** work. Stages 00–08 have an offline path. Stages 05 and 07 also support live Kiro runs when the operator supplies access and a budget. [Research paper and runnable reference experiment](../when-can-a-coding-agent-stop-reading.md)
+Use these nine prompts in a coding-capable Kiro session opened at the root of `Agentic_research`. The project starts with the paper’s four reproducible failures, builds a tool and an independent grader, then tests whether the change improves the cost of **accepted** work. Stages 00–08 have an offline path. Stages 05 and 07 specify live Kiro requirements. The current implementation only records NOT RUN for live requests. [Research paper and runnable reference experiment](../when-can-a-coding-agent-stop-reading.md)
 
 ## Start in Kiro
 

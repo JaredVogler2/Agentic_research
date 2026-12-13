@@ -39,7 +39,7 @@ python3 -m benchmark.evidence publish --report-dir "$RUN/08-report" --fixtures "
 python3 -m pytest -q -rs
 ```
 
-The preflight stage must also materialize the frozen proxy and fake upstream under `$PWD/.kiro-validation/sources/Agentic_research`, as specified in `00-preflight.md`.
+Before preflight, the operator must materialize the frozen proxy and fake upstream under `$PWD/.kiro-validation/sources/Agentic_research`, as specified in `00-preflight.md`.
 
 ## Review priorities
 
@@ -75,3 +75,5 @@ A reviewer should return:
 - proposed held-out task families;
 - a live pilot plan with a finite checkpoint budget;
 - exact commands and safe evidence for every conclusion.
+
+See the [independent review recipe](../independent-review/README.md) for full setup. Retain the private local execution records under `.kiro-validation/integrity` through publication. A copied bundle by itself is insufficient. Regenerate in a fresh run directory when the index or pinned implementation changes. The local index assumes a trusted operator and exclusive execution.
