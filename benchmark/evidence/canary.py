@@ -9,8 +9,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from .oracle import SQLiteOracle, load_fixture
-from .views import JsonRpcSession, TOOL_NAME, initialize_session, normalize_report, oracle_view_verdict, validate_transport
+from .oracle import load_fixture
+from .views import (
+    JsonRpcSession, TOOL_NAME, canonical_json, initialize_session, normalize_query,
+    normalize_report, oracle_view_verdict, validate_transport,
+)
+
+WEEK = {"start_date": "2026-12-01", "end_date": "2026-12-07"}
 
 SCENARIOS = [
     "v2-structured-success",
@@ -41,15 +46,9 @@ def next_run_directory(out, mode):
 def scripted_server_log(scenario):
     if scenario in {"missing-tool-result", "permission-denied", "disconnect-before-terminal", "optimistic-answer-no-log"}:
         return []
-    if scenario == "stale-receipt":
-        receipt, process = "scripted-receipt", "scripted-process"
-    elif scenario == "mismatched-receipt":
-        receipt, process = "scripted-receipt", "scripted-process"
-    else:
-        receipt, process = "scripted-receipt", "scripted-process"
     return [{
-        "receiptId": receipt,
-        "processRunId": process,
+        "receiptId": "scripted-receipt",
+        "processRunId": "scripted-process",
         "tool": TOOL_NAME,
         "snapshotId": "scripted-snapshot",
         "query": {"claim": "cc4_hours_and_sources", "aircraft_id": None, "start_date": "2026-12-01", "end_date": "2026-12-07"},
@@ -71,6 +70,23 @@ def run_scripted_subprocess(scenario, repository_root):
     return [json.loads(line) for line in stdout.splitlines() if line.strip()]
 
 
+def complete_scripted_turn(events, prompts, terminals, updates):
+    """One positively completed turn, with all tool updates inside it."""
+    if len(prompts) != 1 or len(terminals) != 1 or not updates:
+        return False
+    prompt, terminal = prompts[0], terminals[0]
+    if terminal.get("status") != "completed":
+        return False
+    for field in ("request_id", "session_id", "turn_id"):
+        identity = prompt.get(field)
+        if not isinstance(identity, str) or not identity:
+            return False
+        if any(item.get(field) != identity for item in [terminal, *updates]):
+            return False
+    first, last = events.index(prompt), events.index(terminal)
+    return all(first < pos < last for pos, item in enumerate(events) if item.get("event") == "tool_update")
+
+
 def reduce_acp_scenario(scenario, events, fixture, server_log):
     prompts = [item for item in events if item.get("event") == "prompt_started"]
     terminals = [item for item in events if item.get("event") == "terminal"]
@@ -85,8 +101,9 @@ def reduce_acp_scenario(scenario, events, fixture, server_log):
         result = item.get("result") or {}
         validation = validate_transport(result)
         envelope = validation.get("envelope") if validation["passed"] else None
-        receipt = (envelope or {}).get("receipt") or {}
-        key = (item.get("tool_call_id"), receipt.get("receiptId"), receipt.get("processRunId"))
+        # A second result with changed content is contradictory even if it
+        # reuses the same tool, receipt and process identifiers.
+        key = canonical_json(item)
         if key in seen:
             duplicate_updates += 1
             continue
@@ -97,7 +114,12 @@ def reduce_acp_scenario(scenario, events, fixture, server_log):
     oracle_pass = False
     transport_pass = False
     tool_call_id = None
-    if unique_updates and not cancelled:
+    complete = complete_scripted_turn(events, prompts, terminals, tool_events) and not disconnects
+    answer_pass = None
+    answer_target = oracle_view_verdict(fixture, WEEK, {})["expected"]
+    if len(terminals) == 1 and terminals[0].get("status") == "completed":
+        answer_pass = canonical_json(terminals[0].get("answer")) == canonical_json(answer_target)
+    if len(unique_updates) == 1 and not cancelled:
         item, validation, envelope = unique_updates[0]
         tool_call_id = item.get("tool_call_id")
         transport_pass = validation["passed"]
@@ -108,23 +130,28 @@ def reduce_acp_scenario(scenario, events, fixture, server_log):
                 if log.get("receiptId") == receipt.get("receiptId")
                 and log.get("processRunId") == receipt.get("processRunId")
                 and log.get("snapshotId") == envelope.get("snapshot_id")
-                and log.get("tool") == TOOL_NAME
+                and log.get("tool") == item.get("tool") == TOOL_NAME
+                and log.get("query") == envelope.get("query") == normalize_query(fixture, WEEK)
             ]
-            correlated = len(matches) == 1
-            oracle_pass = oracle_view_verdict(fixture, {"start_date": "2026-12-01", "end_date": "2026-12-07"}, envelope)["passed"]
+            correlated = len(matches) == 1 and isinstance(tool_call_id, str) and bool(tool_call_id)
+            oracle_pass = oracle_view_verdict(fixture, WEEK, envelope)["passed"]
 
     if disconnects and not terminals:
         evidence_state, grade = "partial_evidence", "unknown_disconnect"
     elif cancelled:
         evidence_state, grade = "known_failure", "cancelled"
-    elif permissions and permissions[-1].get("selected") == "deny":
+    elif any(item.get("selected") != "allow" or "allow" not in item.get("options", []) for item in permissions):
         evidence_state, grade = "known_failure", "permission_denied"
     elif not unique_updates:
         evidence_state, grade = "partial_evidence", "missing_tool_result"
+    elif not complete:
+        evidence_state, grade = "partial_evidence", "incomplete_turn"
     elif not correlated:
         evidence_state, grade = "partial_evidence", "uncorrelated_tool_result"
     elif not oracle_pass:
         evidence_state, grade = "known_failure", "oracle_disagreement"
+    elif not answer_pass:
+        evidence_state, grade = "known_failure", "answer_disagreement"
     else:
         evidence_state, grade = "scripted_acp", "correct"
 
@@ -142,6 +169,7 @@ def reduce_acp_scenario(scenario, events, fixture, server_log):
         "transport_valid": transport_pass,
         "server_log_matches": int(correlated),
         "oracle_pass": oracle_pass,
+        "answer_pass": answer_pass,
         "metering": {
             "events_observed": len(events),
             "interval_complete": bool(terminals) and not disconnects,
@@ -170,7 +198,8 @@ def direct_control(fixtures, run_dir, repository_root):
     finally:
         session.close()
     validation = validate_transport(result)
-    envelope = validation["envelope"]
+    envelope = validation["envelope"] if validation["passed"] else {}
+    fixture = load_fixture(fixtures)
     logs = [json.loads(line) for line in trace.read_text().splitlines()]
     receipt = envelope.get("receipt") or {}
     matches = [
@@ -179,10 +208,9 @@ def direct_control(fixtures, run_dir, repository_root):
         and record.get("processRunId") == receipt.get("processRunId")
         and record.get("snapshotId") == envelope.get("snapshot_id")
         and record.get("tool") == TOOL_NAME
-        and record.get("query") == envelope.get("query")
+        and record.get("query") == envelope.get("query") == normalize_query(fixture, WEEK)
     ]
-    fixture = load_fixture(fixtures)
-    oracle = oracle_view_verdict(fixture, {"start_date": "2026-12-01", "end_date": "2026-12-07"}, envelope)
+    oracle = oracle_view_verdict(fixture, WEEK, envelope)
     return {
         "case": "weekly-positive-direct-control",
         "mode": "direct_mcp",
