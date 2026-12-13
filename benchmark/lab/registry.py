@@ -69,6 +69,13 @@ SPECS = {
                                                           "05-acp"),
         next_command=_next("compaction"), tests=("tests/test_lab_claims.py",),
     ),
+    "compaction": StageSpec(
+        stage="07-compaction", command="compaction",
+        measured=SHARED + ("benchmark/lab/compaction.py", "benchmark/lab/compaction_hooks.py",
+                           "benchmark/lab/compaction_hooks.example.json"),
+        plan="%s/plans/07-compaction.md" % LAB_DOCS, requires=("04-freshness", "05-acp", "06-claims"),
+        next_command=_next("routing"), tests=("tests/test_lab_compaction.py",),
+    ),
 }
 
 
@@ -95,6 +102,9 @@ def implementation(command):
     if command == "claims":
         from . import claims
         return claims.execute
+    if command == "compaction":
+        from . import compaction
+        return compaction.execute
     raise KeyError(command)
 
 
