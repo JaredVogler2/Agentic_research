@@ -163,8 +163,8 @@ def run_controller_arms(cases):
         }
         for arm, actual in assignments.items():
             cost = action_cost(actual, observed)
-            if (not valid_amount(cost) or not valid_amount(observed.get("budget_remaining"))
-                    or cost > observed["budget_remaining"] or (actual == "expand" and not authorized_expansion(observed))):
+            if (not valid_amount(cost) or (cost > 0 and not valid_amount(observed.get("budget_remaining")))
+                    or (cost > 0 and cost > observed["budget_remaining"]) or (actual == "expand" and not authorized_expansion(observed))):
                 actual, cost = "abstain", 0
             post, accepted, unresolved, false_verified = apply_action(case, actual)
             ledger.append({
