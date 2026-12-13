@@ -1,5 +1,5 @@
 {
-  "experiment_digest": "9028d7991cc19559a70d750bd9ce54f96f12785e789fde8349bc3a0a66e9381f",
+  "experiment_digest": "6d46a249c88b77583eb8e27ddf13b2415780ca37fccbdfa8d431cbee4c3d4f35",
   "kind": "synthetic-evidence-budget-experiment",
   "measurement_scope": {
     "measured": [
@@ -28,7 +28,7 @@
     "seed_count": 32
   },
   "provenance": {
-    "configuration_digest": "32045621a2f2ef2653704767aa3ba9aee6a4a0c2b56032e5380beafa8b546d87",
+    "configuration_digest": "9a8910a0568cbae23ab7210ea275db8d2f62bbd721199857d8d3fe34c3337b02",
     "fixture_suite_digest": "d14e4d3b2546303d90662bd7111b16b6a54e477a2bb7938c9140bb11c09999e6",
     "implementation_sha256": "d98b2e372123111c06be4e38132ed7fa9f9d221394c23895fb675bc37de5c2b7",
     "python_version": "3.11.15",

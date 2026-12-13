@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .oracle import load_fixture
-from .trial import build_manifest as build_trial_manifest, independent_grade
+from .trial import build_manifest as build_trial_manifest, expected_attempt_measurements, independent_grade
 
 REPORT_VERSION = "validation-report-v1"
 
@@ -478,6 +478,10 @@ def validate_inputs(trial_dir, fixtures=None):
             if row.get(field) != frozen.get(field):
                 errors.append("attempt metadata differs from manifest for %s: %s" % (row.get("attempt_id"), field))
         grade = grades_by_attempt.get(row.get("attempt_id"))
+        expected_measurement = expected_attempt_measurements(frozen, row["attempt_number"], row.get("outcome", {}).get("artifact"))
+        for field, expected_value in expected_measurement.items():
+            if row.get("outcome", {}).get(field) != expected_value:
+                errors.append("attempt measurement differs from deterministic replay for %s: %s" % (row.get("attempt_id"), field))
         stored_artifact_digest = row.get("outcome", {}).get("artifact_digest")
         computed_artifact_digest = value_digest(row.get("outcome", {}).get("artifact"))
         if stored_artifact_digest != computed_artifact_digest:
@@ -589,6 +593,7 @@ def load_prior_stage_evidence(run_root):
     paths = [
         root / "01-replay/replay.json", root / "02-verify/verify.json", root / "03-views/views.json",
         root / "04-metering/summary.json", root / "05-canary/case-report.json",
+        root / "06-controller/summary.json",
     ]
     records, errors = [], []
     for path in paths:
@@ -602,6 +607,38 @@ def load_prior_stage_evidence(run_root):
             continue
         if document.get("status") != "PASS":
             errors.append("prior stage is not PASS: %s" % path.relative_to(root))
+        relative = path.relative_to(root).as_posix()
+        valid_shape = True
+        if relative == "01-replay/replay.json":
+            fingerprints = document.get("fingerprints") or {}
+            required_fingerprints = {"demo_jobs", "expected_results", "proxy", "fake_upstream"}
+            valid_shape = (
+                document.get("assertion_summary") == {"total": 74, "passed": 74, "failed": 0}
+                and set(fingerprints) == required_fingerprints
+                and all(item.get("exists") is True and item.get("matches") is True and item.get("actual_git_blob") == item.get("expected_git_blob") for item in fingerprints.values())
+            )
+        elif relative == "02-verify/verify.json":
+            counts = document.get("counts") or {}
+            valid_shape = counts.get("public_total") == 11 and counts.get("mutants_total") == 6 and counts.get("proper_recoveries") == 1 and isinstance(document.get("fixture_digest"), str)
+        elif relative == "03-views/views.json":
+            wire = document.get("wire") or {}
+            valid_shape = document.get("view_schema_version") == "1.0.0" and (wire.get("direct") or {}).get("validation", {}).get("passed") is True and (wire.get("proxy") or {}).get("validation", {}).get("passed") is True and len(document.get("cases") or []) >= 6
+        elif relative == "04-metering/summary.json":
+            locked = document.get("locked_regression") or {}
+            valid_shape = locked.get("direct_text_characters") == 4142 and locked.get("fetched_text_characters") == 829 and locked.get("coverage") == "partial" and not document.get("errors")
+        elif relative == "05-canary/case-report.json":
+            direct = document.get("direct_control") or {}
+            valid_shape = direct.get("evidence_state") == "verified_direct_mcp" and direct.get("server_log_matches") == 1 and document.get("prompt_count") == 11 and document.get("live", {}).get("status") == "LIVE_NOT_RUN"
+        elif relative == "06-controller/summary.json":
+            valid_shape = (
+                document.get("status") == "PASS"
+                and isinstance(document.get("manifest", {}).get("upstream_artifacts"), list)
+                and len(document["manifest"]["upstream_artifacts"]) == 5
+                and all(item.get("status") == "PASS" and isinstance(item.get("sha256"), str) and len(item["sha256"]) == 64 for item in document["manifest"]["upstream_artifacts"])
+                and not document.get("errors")
+            )
+        if not valid_shape:
+            errors.append("prior-stage evidence lacks required validated fields: %s" % relative)
         records.append({"path": path.relative_to(root).as_posix(), "status": document.get("status"),
                         "sha256": file_sha256(path), "schema_version": document.get("schema_version")})
     return records, errors
@@ -653,6 +690,7 @@ def build_analysis(fixtures, trial_dir, run_root):
 
     run_root = Path(run_root).resolve()
     prior_stage_evidence, prior_stage_errors = load_prior_stage_evidence(run_root)
+    errors.extend(prior_stage_errors)
     controller = None
     controller_path = run_root / "06-controller/summary.json"
     if controller_path.is_file():

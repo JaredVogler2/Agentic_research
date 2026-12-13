@@ -66,6 +66,18 @@ def log(msg):
     sys.stderr.flush()
 
 
+def append_private_jsonl(path, line):
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+    descriptor = os.open(path, flags, 0o600)
+    try:
+        if os.name == "posix":
+            os.fchmod(descriptor, 0o600)
+        with os.fdopen(descriptor, "a", encoding="utf-8", closefd=False) as fh:
+            fh.write(line + "\n")
+    finally:
+        os.close(descriptor)
+
+
 # ---------------------------------------------------------------- config
 
 def expand_env(value):
@@ -516,6 +528,7 @@ class Proxy(object):
         self.stats_file = stats_file
         self.events_file = events_file
         self.telemetry_context = cfg.get("telemetry_context") or {}
+        self.telemetry_salt = os.urandom(32)
         self.stats_lock = threading.Lock()
         self.out_lock = threading.Lock()
         self.upstreams = {}
@@ -637,13 +650,13 @@ class Proxy(object):
         line = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         with self.stats_lock:
             try:
-                with open(self.events_file, "a", encoding="utf-8") as fh:
-                    fh.write(line + "\n")
+                append_private_jsonl(self.events_file, line)
             except OSError as exc:
                 log("event telemetry write failed: %s" % exc)
 
     def response_observation(self, result, policy):
-        observed = {"source_reported_total": None, "fetched_rows": None, "fetched_text_characters": None}
+        observed = {"source_reported_total": None, "fetched_rows": None, "fetched_text_characters": None,
+                    "terminal_evidence": False, "continuation_present": None}
         for block in result.get("content") or []:
             if not isinstance(block, dict) or block.get("type") != "text" or not isinstance(block.get("text"), str):
                 continue
@@ -658,6 +671,13 @@ class Proxy(object):
                 observed["fetched_rows"] = len(rows)
             if isinstance(data, dict) and isinstance(data.get("total"), int):
                 observed["source_reported_total"] = data["total"]
+            if isinstance(data, dict):
+                if "next_cursor" in data:
+                    observed["continuation_present"] = data.get("next_cursor") is not None
+                    observed["terminal_evidence"] = data.get("next_cursor") is None
+                elif "has_more" in data and isinstance(data.get("has_more"), bool):
+                    observed["continuation_present"] = data["has_more"]
+                    observed["terminal_evidence"] = not data["has_more"]
             break
         return observed
 
@@ -706,7 +726,8 @@ class Proxy(object):
             clamp_state = "preserved"
         else:
             clamp_state = "not_applicable"
-        query_fingerprint = hashlib.sha256(json.dumps(original_args, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        query_bytes = json.dumps(original_args, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        query_fingerprint = hashlib.sha256(self.telemetry_salt + query_bytes).hexdigest()
         self.emit_event({"event": "issued", "call_id": call_id, "tool": name, "public_tool": public_name,
                          "upstream": upstream, "upstream_tool": tool["name"], "purpose": purpose,
                          "query_fingerprint": query_fingerprint, "requested_page_size": requested_size,
@@ -724,19 +745,25 @@ class Proxy(object):
         bounded, raw, ret, trunc = bound_result(res, pol)
         self.record(name, raw, ret, trunc)
         coverage = "unknown"
-        coverage_reason = "source did not report a total or terminal cursor"
-        if observation["source_reported_total"] is not None and observation["fetched_rows"] is not None:
-            if observation["fetched_rows"] >= observation["source_reported_total"]:
-                coverage, coverage_reason = "complete", "returned rows cover source-reported total"
+        coverage_reason = "source did not provide terminal cursor/has_more evidence"
+        if observation["terminal_evidence"]:
+            if observation["source_reported_total"] is None or observation["fetched_rows"] is None or observation["fetched_rows"] >= observation["source_reported_total"]:
+                coverage, coverage_reason = "complete", "source explicitly reported a terminal page"
             else:
-                coverage, coverage_reason = "partial", "returned rows are fewer than source-reported total"
+                coverage, coverage_reason = "partial", "terminal marker conflicts with source-reported total"
+        elif observation["continuation_present"] is True:
+            coverage, coverage_reason = "partial", "source reported a continuation"
+        elif observation["source_reported_total"] is not None and observation["fetched_rows"] is not None and observation["fetched_rows"] < observation["source_reported_total"]:
+            coverage, coverage_reason = "partial", "returned rows are fewer than source-reported total without terminal evidence"
         self.emit_event({"event": "completed", "call_id": call_id, "tool": name, "public_tool": public_name,
                          "upstream": upstream, "upstream_tool": tool["name"], "purpose": purpose,
                          "query_fingerprint": query_fingerprint, "requested_page_size": requested_size,
                          "effective_page_size": effective_size, "page_size_state": clamp_state,
                          "source_reported_total": observation["source_reported_total"],
                          "fetched_rows": observation["fetched_rows"], "coverage": coverage,
-                         "coverage_reason": coverage_reason, "fetched_text_characters": observation["fetched_text_characters"],
+                         "coverage_reason": coverage_reason, "terminal_evidence": observation["terminal_evidence"],
+                         "continuation_present": observation["continuation_present"],
+                         "fetched_text_characters": observation["fetched_text_characters"],
                          "raw_chars": raw, "returned_chars": ret, "truncated": trunc,
                          "outcome": outcome, "elapsed_ms": (time.monotonic() - started) * 1000})
         return bounded
@@ -748,8 +775,7 @@ class Proxy(object):
                            "truncated": trunc, "rough_tokens_est_chars_div_4": {"raw": raw // 4, "returned": ret // 4}})
         with self.stats_lock:
             try:
-                with open(self.stats_file, "a", encoding="utf-8") as fh:
-                    fh.write(line + "\n")
+                append_private_jsonl(self.stats_file, line)
             except OSError as exc:
                 log("stats write failed: %s" % exc)
 

@@ -39,4 +39,4 @@ python3 benchmark/evidence_budget.py verify-receipts benchmark/artifacts/evidenc
   --manifest benchmark/artifacts/kiro-config-manifest.json
 ```
 
-Experiment digest: `9028d7991cc19559a70d750bd9ce54f96f12785e789fde8349bc3a0a66e9381f`
+Experiment digest: `6d46a249c88b77583eb8e27ddf13b2415780ca37fccbdfa8d431cbee4c3d4f35`

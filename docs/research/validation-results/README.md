@@ -35,6 +35,7 @@ python3 -m benchmark.evidence canary --fixtures "$FIXTURES" --out "$RUN/05-canar
 python3 -m benchmark.evidence controller --fixtures "$FIXTURES" --out "$RUN/06-controller" --run-root "$RUN"
 python3 -m benchmark.evidence trial --fixtures "$FIXTURES" --out "$RUN/07-trial"
 python3 -m benchmark.evidence report --fixtures "$FIXTURES" --trial-dir "$RUN/07-trial" --out "$RUN/08-report" --run-root "$RUN"
+python3 -m benchmark.evidence publish --report-dir "$RUN/08-report" --out docs/research/validation-results
 python3 -m pytest -q -rs
 ```
 

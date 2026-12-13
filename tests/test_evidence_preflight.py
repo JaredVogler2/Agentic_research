@@ -474,3 +474,87 @@ def test_report_rejects_truthy_string_in_boolean_metric(tmp_path):
     (trial / "attempts.jsonl").write_text("\n".join(json.dumps(row, sort_keys=True, separators=(",", ":")) for row in attempts) + "\n")
     _, errors = validate_inputs(trial, fixtures)
     assert any("invalid boolean timeout" in error for error in errors)
+
+
+def test_report_rejects_coordinated_measurement_change(tmp_path):
+    from benchmark.evidence.report import validate_inputs
+    from benchmark.evidence.trial import run_trial
+
+    fixtures = tmp_path / "fixtures"
+    fixtures.mkdir()
+    (fixtures / "demo_jobs.json").write_text(json.dumps(oracle_fixture()))
+    (fixtures / "expected_results.json").write_text(json.dumps({"datasetId": "test-v1"}))
+    trial = tmp_path / "trial"
+    assert run_trial(fixtures, trial, seed=51)["status"] == "PASS"
+    attempts = [json.loads(line) for line in (trial / "attempts.jsonl").read_text().splitlines()]
+    attempts[0]["outcome"]["tool_calls"] = 999
+    (trial / "attempts.jsonl").write_text("\n".join(json.dumps(row, sort_keys=True, separators=(",", ":")) for row in attempts) + "\n")
+    _, errors = validate_inputs(trial, fixtures)
+    assert any("attempt measurement differs" in error and "tool_calls" in error for error in errors)
+
+
+def test_prior_stage_pass_requires_stage_specific_evidence(tmp_path):
+    from benchmark.evidence.report import load_prior_stage_evidence
+
+    for directory, name in [
+        ("01-replay", "replay.json"), ("02-verify", "verify.json"), ("03-views", "views.json"),
+        ("04-metering", "summary.json"), ("05-canary", "case-report.json"), ("06-controller", "summary.json"),
+    ]:
+        path = tmp_path / directory
+        path.mkdir()
+        (path / name).write_text(json.dumps({"status": "PASS"}))
+    _, errors = load_prior_stage_evidence(tmp_path)
+    assert len(errors) == 6
+    assert all("lacks required validated fields" in error for error in errors)
+
+
+def test_private_suite_requires_frozen_candidate_results(tmp_path):
+    from benchmark.evidence.verify import run_private_suite
+
+    suite = tmp_path / "suite.json"
+    suite.write_text(json.dumps({"suite_version": "x", "cases": [{"case_id": "private-1", "tool": "get_demo_rework_summary", "arguments": {}}]}))
+    try:
+        run_private_suite(suite, oracle_fixture(), [])
+        assert False, "missing candidate result must fail"
+    except ValueError as exc:
+        assert "candidate_result" in str(exc)
+
+
+def test_publication_is_exact_and_deterministic(tmp_path):
+    from benchmark.evidence.publication import publish_validation
+
+    report_dir = tmp_path / "report"
+    report_dir.mkdir()
+    (report_dir / "report.md").write_text("# exact report\n")
+    (report_dir / "summary.json").write_text(json.dumps({
+        "status": "PASS", "mode": "offline", "prior_stage_evidence": [], "overall_accounting": {},
+        "behavioral_metrics": {"verification": {}}, "primary_comparison": {}, "missing_cost_sensitivity": {},
+        "live": {"status": "NOT RUN"}, "artifact_digests": {}, "decisions": {"adoption": {"decision": "NO DECISION"}},
+    }))
+    out = tmp_path / "published"
+    report_path, summary_path = publish_validation(report_dir, out)
+    assert report_path.read_text() == "# exact report\n"
+    first = summary_path.read_bytes()
+    publish_validation(report_dir, out)
+    assert summary_path.read_bytes() == first
+
+
+def test_report_and_publication_reject_missing_prior_stages(tmp_path):
+    from benchmark.evidence.publication import publish_validation
+    from benchmark.evidence.report import run_report
+    from benchmark.evidence.trial import run_trial
+
+    fixtures = tmp_path / "fixtures"
+    fixtures.mkdir()
+    (fixtures / "demo_jobs.json").write_text(json.dumps(oracle_fixture()))
+    (fixtures / "expected_results.json").write_text(json.dumps({"datasetId": "test-v1"}))
+    trial = tmp_path / "trial"
+    assert run_trial(fixtures, trial, seed=61)["status"] == "PASS"
+    report_dir = tmp_path / "report"
+    result = run_report(fixtures, trial, report_dir, tmp_path / "missing-stages")
+    assert result["status"] == "DIAGNOSTIC"
+    try:
+        publish_validation(report_dir, tmp_path / "published")
+        assert False, "diagnostic report must not publish"
+    except ValueError as exc:
+        assert "passing Stage 08" in str(exc)

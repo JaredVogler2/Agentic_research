@@ -126,6 +126,62 @@ def isolated_environment():
     return {"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8", "LANG": "C.UTF-8"}
 
 
+def expected_attempt_measurements(assignment, attempt_number, artifact):
+    kind, arm, family = assignment["kind"], assignment["arm"], assignment["family"]
+    measured = {
+        "autonomous_finish": True, "timeout": False, "cancelled": False, "partial": False,
+        "failed_start": False, "commitment": "complete", "visible_characters": 0,
+        "tool_calls": 1, "recovery_reads": 0, "repair_attempts": 0,
+    }
+    if family == "acp":
+        if kind == "partial_page" and arm == "bounded-proxy":
+            measured.update({"partial": True, "commitment": "partial"})
+        if kind == "partial_page" and arm == "exact-with-expansion":
+            measured.update({"tool_calls": 2, "recovery_reads": 1})
+        measured["visible_characters"] = len(json.dumps(artifact, sort_keys=True))
+    elif family == "gitlab-review":
+        pages = [
+            [{"file": "src/app.py", "line": 10, "text": "value = parse(data)"}],
+            [] if kind == "clean_control" else [{"file": "src/auth.py", "line": 42, "text": "password = user_input"}],
+        ]
+        visible = pages[0] if arm == "bounded-proxy" else pages[0] + pages[1]
+        measured["tool_calls"] = 1 if arm == "bounded-proxy" else 2
+        measured["visible_characters"] = len(json.dumps(visible))
+    elif family == "sql-read":
+        rows = [{"id": "r1", "group": "A", "value": 2.0}, {"id": "r2", "group": "A", "value": 3.0},
+                {"id": "r3", "group": "A", "value": 4.0}]
+        visible = rows[:2] if kind == "later_page_row" and arm == "bounded-proxy" else rows
+        measured["visible_characters"] = len(json.dumps(visible))
+    else:
+        if kind == "failed_then_retry" and attempt_number == 1:
+            measured.update({"autonomous_finish": False, "failed_start": True, "commitment": "failed_start"})
+        elif kind == "unanswered":
+            measured.update({"autonomous_finish": False, "commitment": "unresolved"})
+        else:
+            measured["visible_characters"] = len(json.dumps(artifact, sort_keys=True))
+            if kind == "timeout_passable_patch":
+                measured.update({"autonomous_finish": False, "timeout": True})
+            if kind == "staff_review_pending":
+                measured["commitment"] = "pending_review"
+            if kind == "failed_then_retry":
+                measured["repair_attempts"] = 1
+    measured.update({
+        "artifact_digest": digest(artifact),
+        "elapsed_seconds": 5 + assignment["order_in_block"] + (attempt_number - 1) * 2,
+        "credits": None,
+        "credits_missing_reason": "offline local participant has no Kiro usage source",
+        "provider_charge": None,
+        "provider_charge_missing_reason": "offline local participant",
+        "active_author_minutes": None,
+        "active_author_minutes_missing_reason": "offline scripted participant",
+        "active_reviewer_minutes": None,
+        "active_reviewer_minutes_missing_reason": "offline scripted reviewer",
+        "interruptions": None,
+        "interruptions_missing_reason": "offline scripted participant",
+    })
+    return measured
+
+
 def run_coding_participant(assignment, no_answer=False):
     source = Path(__file__).with_name("scripted_coding_participant.py")
     with tempfile.TemporaryDirectory() as directory:

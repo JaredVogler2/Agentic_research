@@ -12,6 +12,7 @@ from .canary import run_canary
 from .controller import run_controller
 from .trial import run_trial
 from .report import run_report
+from .publication import publish_validation
 
 
 def build_parser():
@@ -87,6 +88,10 @@ def build_parser():
     report.add_argument("--trial-dir", required=True, help="stage 07 trial directory")
     report.add_argument("--out", required=True, help="stage report output directory")
     report.add_argument("--run-root", default=".kiro-validation/dev", help="root containing earlier stage evidence")
+
+    publish = subparsers.add_parser("publish", help="publish a deterministic sanitized Stage 08 snapshot")
+    publish.add_argument("--report-dir", required=True, help="passing Stage 08 report directory")
+    publish.add_argument("--out", default="docs/research/validation-results", help="tracked review-package directory")
     return parser
 
 
@@ -182,6 +187,10 @@ def main(argv=None):
         for error in result["errors"]:
             print("ERROR: %s" % error, file=sys.stderr)
         return 0 if result["status"] == "PASS" else 1
+    if args.command == "publish":
+        report_path, summary_path = publish_validation(args.report_dir, args.out)
+        print("PASS: %s %s" % (report_path, summary_path))
+        return 0
     return 2
 
 

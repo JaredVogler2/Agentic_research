@@ -60,8 +60,9 @@ def run_private_suite(path, base_fixture, public_ids):
         fixture = copy.deepcopy(base_fixture)
         for mutation in case.get("mutations", []):
             fixture = mutate_job(fixture, mutation["job_id"], mutation["field"], mutation["value"])
-        candidate = LocalCandidate(fixture)
-        result = candidate.call(case["tool"], case.get("arguments") or {})
+        if "candidate_result" not in case:
+            raise ValueError("private case %s requires a frozen candidate_result from the evaluated adapter" % case["case_id"])
+        result = case["candidate_result"]
         record = execute_case(case["case_id"], fixture, case["tool"], case.get("arguments") or {}, result)
         verdicts.append(record)
         categories[record["verdict"]["grade"]] += 1
@@ -268,6 +269,7 @@ def run_verify(fixtures, private_suite=None):
                 "case_id": "opaque unique ID",
                 "tool": "one of the three public tool names",
                 "arguments": {},
+                "candidate_result": "frozen output captured from the candidate adapter under evaluation",
                 "mutations": [{"job_id": "fixture job", "field": "contract field", "value": "new JSON value"}],
             }],
         },
