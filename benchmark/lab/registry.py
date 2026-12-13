@@ -60,6 +60,15 @@ SPECS = {
         plan="%s/plans/05-acp.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle", "03-expansion", "04-freshness"),
         next_command=_next("claims"), tests=("tests/test_lab_acp.py",),
     ),
+    "claims": StageSpec(
+        stage="06-claims", command="claims",
+        measured=SHARED + ("benchmark/lab/claims.py", "benchmark/lab/claim_hook.py", "benchmark/lab/claim_hook.example.json",
+                           "benchmark/lab/acp.py", "benchmark/lab/acp_demo.py", "benchmark/lab/mcp.py",
+                           "benchmark/lab/oracle.py"),
+        plan="%s/plans/06-claims.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle", "03-expansion", "04-freshness",
+                                                          "05-acp"),
+        next_command=_next("compaction"), tests=("tests/test_lab_claims.py",),
+    ),
 }
 
 
@@ -83,6 +92,9 @@ def implementation(command):
     if command == "acp":
         from . import acp
         return acp.execute
+    if command == "claims":
+        from . import claims
+        return claims.execute
     raise KeyError(command)
 
 

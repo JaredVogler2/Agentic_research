@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lab claim gate audit (example only, not installed)",
+      "trigger": "Stop",
+      "action": {"type": "command", "command": "python3 -m benchmark.lab.claim_hook --state .kiro-validation/claim-hook --mode audit"}
+    }
+  ]
+}
