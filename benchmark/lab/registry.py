@@ -53,6 +53,13 @@ SPECS = {
         plan="%s/plans/04-freshness.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle", "03-expansion"),
         next_command=_next("acp"), tests=("tests/test_lab_freshness.py",),
     ),
+    "acp": StageSpec(
+        stage="05-acp", command="acp",
+        measured=SHARED + ("benchmark/lab/acp.py", "benchmark/lab/acp_demo.py", "benchmark/lab/scripted_agent.py",
+                           "benchmark/lab/mcp.py", "benchmark/lab/acp_catalog.example.json"),
+        plan="%s/plans/05-acp.md" % LAB_DOCS, requires=("00-bootstrap", "01-oracle", "03-expansion", "04-freshness"),
+        next_command=_next("claims"), tests=("tests/test_lab_acp.py",),
+    ),
 }
 
 
@@ -73,6 +80,9 @@ def implementation(command):
     if command == "freshness":
         from . import freshness
         return freshness.execute
+    if command == "acp":
+        from . import acp
+        return acp.execute
     raise KeyError(command)
 
 

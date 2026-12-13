@@ -26,6 +26,9 @@ def _handler(name):
     if name == "expansion":
         from . import expansion
         return expansion.McpHandler
+    if name == "acpdemo":
+        from . import acp_demo
+        return acp_demo.McpHandler
     raise KeyError(name)
 
 
