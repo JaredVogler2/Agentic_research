@@ -589,6 +589,12 @@ def validate_inputs(trial_dir, fixtures=None):
     }, errors
 
 
+def controller_implementation_matches(document, implementation_root=None):
+    root = Path(implementation_root).resolve() if implementation_root is not None else Path(__file__).resolve().parent
+    recorded = (document.get("manifest") or {}).get("controller_implementation_sha256")
+    return recorded == hashlib.sha256((root / "controller.py").read_bytes()).hexdigest()
+
+
 def load_prior_stage_evidence(run_root, fixtures=None, repository_root=None):
     root = Path(run_root).resolve()
     fixture_root = Path(fixtures).resolve() if fixtures is not None else None
@@ -687,6 +693,7 @@ def load_prior_stage_evidence(run_root, fixtures=None, repository_root=None):
         elif relative == "06-controller/summary.json":
             valid_shape = (
                 document.get("status") == "PASS"
+                and controller_implementation_matches(document, implementation_root)
                 and isinstance(document.get("manifest", {}).get("upstream_artifacts"), list)
                 and len(document["manifest"]["upstream_artifacts"]) == 5
                 and all(item.get("status") == "PASS" and isinstance(item.get("sha256"), str) and len(item["sha256"]) == 64 for item in document["manifest"]["upstream_artifacts"])

@@ -289,6 +289,7 @@ def run_controller(fixtures, out, run_root):
         errors.append("scripted composition defect escaped hidden grading")
     manifest = {
         "schema_version": 1, "policy_version": POLICY_VERSION, "seed": SEED,
+        "controller_implementation_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "mode": "deterministic-synthetic-replay", "upstream_artifacts": upstream_evidence,
         "primary_baseline": "fixed-verifier", "quality_margin": "no increase in false verification",
         "promotion_criterion": "positive accepted-task benefit with complete provider accounting and no quality-margin violation",

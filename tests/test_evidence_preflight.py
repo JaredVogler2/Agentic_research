@@ -570,3 +570,15 @@ def test_controller_provenance_must_match_current_prior_stage_hashes():
     assert controller_upstream_provenance_matches(prior, controller) is True
     controller["manifest"]["upstream_artifacts"][0]["sha256"] = "c" * 64
     assert controller_upstream_provenance_matches(prior, controller) is False
+
+
+def test_controller_implementation_digest_is_required():
+    import hashlib
+    from pathlib import Path
+    from benchmark.evidence.report import controller_implementation_matches
+
+    root = Path(__file__).resolve().parents[1] / "benchmark/evidence"
+    document = {"manifest": {"controller_implementation_sha256": hashlib.sha256((root / "controller.py").read_bytes()).hexdigest()}}
+    assert controller_implementation_matches(document, root) is True
+    document["manifest"]["controller_implementation_sha256"] = "0" * 64
+    assert controller_implementation_matches(document, root) is False
