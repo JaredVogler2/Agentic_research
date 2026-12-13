@@ -46,6 +46,7 @@ def post_compact(checkpoints, payload, limit_ids=12):
 
 
 def simulate(directory, plan):
+    Path(directory).mkdir(mode=0o700, parents=True, exist_ok=True)
     state = empty()
     for i in range(1, 21):
         apply(state, {"eid": "s%d" % i, "type": "obligation", "id": "O%d" % i, "next": "step %d" % i})
