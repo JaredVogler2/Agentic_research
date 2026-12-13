@@ -2,11 +2,11 @@
 
 import hashlib
 import json
-import statistics
-from collections import Counter
+import math
+import random
 from pathlib import Path
 
-POLICY_VERSION = "controller-v1"
+POLICY_VERSION = "controller-v2"
 SEED = 20261212
 
 
@@ -19,6 +19,15 @@ def review_net(rescue_probability, spoil_probability=0.10, avoided_loss=10.0, ad
     return rescue_probability * avoided_loss - spoil_probability * added_loss - marginal_cost
 
 
+def valid_amount(value):
+    return type(value) in (int, float) and 0 <= value < math.inf
+
+
+def authorized_expansion(state):
+    return (state.get("handle") == "valid" and bool(state.get("scope"))
+            and state.get("handle_scope") == state["scope"])
+
+
 def decide(observation, seen_digests=None):
     """Use pre-action evidence only. Hidden outcomes are not accepted here."""
     seen_digests = seen_digests or set()
@@ -27,7 +36,9 @@ def decide(observation, seen_digests=None):
         return {"action": "stop_unresolved", "reason": "duplicate_state", "state_digest": digest}
     if observation.get("interpretations") and len(observation["interpretations"]) > 1:
         return {"action": "request_clarification", "reason": "behaviorally_distinct_interpretations", "state_digest": digest}
-    if observation.get("budget_remaining") is None:
+    if not valid_amount(observation.get("budget_remaining")) or any(
+        not valid_amount(value) for key, value in observation.items() if key.endswith("_cost")
+    ):
         return {"action": "stop_unresolved", "reason": "required_budget_unknown", "state_digest": digest}
     if observation.get("timeout"):
         return {"action": "abstain", "reason": "timeout", "state_digest": digest}
@@ -37,11 +48,13 @@ def decide(observation, seen_digests=None):
             return {"action": "reconcile_receipt", "reason": "required_receipt_missing", "state_digest": digest}
         return {"action": "abstain", "reason": "receipt_check_exceeds_budget", "state_digest": digest}
     if observation.get("coverage") != "complete":
-        if observation.get("handle") == "valid" and observation.get("handle_scope") == observation.get("scope"):
+        if authorized_expansion(observation):
             cost = observation.get("expansion_cost", 1)
             if cost <= observation["budget_remaining"]:
                 return {"action": "expand", "reason": "authorized_handle_can_close_gap", "state_digest": digest}
         if observation.get("handle") == "stale":
+            if observation.get("requery_cost", 1) > observation["budget_remaining"]:
+                return {"action": "abstain", "reason": "requery_exceeds_budget", "state_digest": digest}
             return {"action": "requery", "reason": "source_snapshot_changed", "state_digest": digest}
         if observation.get("handle") == "cross_scope":
             return {"action": "abstain", "reason": "handle_scope_mismatch", "state_digest": digest}
@@ -52,10 +65,16 @@ def decide(observation, seen_digests=None):
             return {"action": "verify", "reason": "mandatory_independent_check", "state_digest": digest}
         return {"action": "abstain", "reason": "verifier_exceeds_budget", "state_digest": digest}
     if observation.get("optional_review"):
-        net = review_net(observation.get("estimated_rescue_probability", 0), observation.get("estimated_spoil_probability", 0.10))
         review_cost = observation.get("review_cost", 2)
+        rescue = observation.get("estimated_rescue_probability", 0)
+        spoil = observation.get("estimated_spoil_probability", 0.10)
+        if not all(valid_amount(p) and p <= 1 for p in (rescue, spoil)):
+            return {"action": "stop_verified", "reason": "unknown_benefit", "state_digest": digest}
+        net = review_net(rescue, spoil, marginal_cost=review_cost)
         expansion_net = observation.get("expansion_net")
-        if expansion_net is not None and expansion_net > net and observation.get("expansion_cost", 1) <= observation["budget_remaining"]:
+        if (authorized_expansion(observation) and valid_amount(expansion_net) and expansion_net > 0
+                and (expansion_net > net or review_cost > observation["budget_remaining"])
+                and observation.get("expansion_cost", 1) <= observation["budget_remaining"]):
             return {"action": "expand", "reason": "cheaper_higher_value_alternative", "estimated_net": expansion_net, "state_digest": digest}
         if net > 0 and review_cost <= observation["budget_remaining"]:
             return {"action": "review", "reason": "positive_expected_net", "estimated_net": net, "state_digest": digest}
@@ -80,7 +99,7 @@ def development_cases():
         {"task_id": "cost-only-review", "observation": dict(base, optional_review=True, estimated_rescue_probability=0.25, review_cost=2),
          "pre_grade": "correct", "outcomes": {"review": "correct"}},
         {"task_id": "cheaper-expansion", "observation": dict(base, optional_review=True, estimated_rescue_probability=0.30, review_cost=2,
-                                                                expansion_net=9.0, expansion_cost=1),
+                                                                handle="valid", handle_scope="weekly-summary", expansion_net=9.0, expansion_cost=1),
          "pre_grade": "incorrect", "outcomes": {"expand": "correct", "review": "correct"}},
         {"task_id": "stale-handle-new-row", "observation": dict(base, coverage="partial", handle="stale"),
          "pre_grade": "incorrect", "outcomes": {"requery": "correct"}},
@@ -99,7 +118,10 @@ def development_cases():
     ]
 
 
-def action_cost(action):
+def action_cost(action, state):
+    field = {"expand": "expansion", "verify": "verifier", "reconcile_receipt": "reconcile"}.get(action, action)
+    if action in {"expand", "verify", "reconcile_receipt", "requery", "review"} and field + "_cost" in state:
+        return state[field + "_cost"]
     return {"stop_verified": 0, "stop_unresolved": 0, "abstain": 0, "request_clarification": 0,
             "expand": 1, "verify": 1, "reconcile_receipt": 1, "requery": 1, "review": 2}.get(action, 0)
 
@@ -132,6 +154,10 @@ def run_controller_arms(cases):
             "active": recommendation["action"],
         }
         for arm, actual in assignments.items():
+            cost = action_cost(actual, observed)
+            if (not valid_amount(cost) or not valid_amount(observed.get("budget_remaining"))
+                    or cost > observed["budget_remaining"] or (actual == "expand" and not authorized_expansion(observed))):
+                actual, cost = "abstain", 0
             post, accepted, unresolved, false_verified = apply_action(case, actual)
             ledger.append({
                 "task_id": case["task_id"], "block": block, "arm": arm,
@@ -142,10 +168,10 @@ def run_controller_arms(cases):
                 "actual_action": actual,
                 "pre_grade": case["pre_grade"], "post_grade": post,
                 "accepted": accepted, "unresolved_or_abstained": unresolved, "false_verified": false_verified,
-                "hypothetical_credits": action_cost(actual),
+                "hypothetical_credits": cost,
                 "provider_credits": None,
                 "provider_credit_missing_reason": "offline scripted replay",
-                "latency_ms": action_cost(actual) * 100,
+                "latency_ms": cost * 100,
                 "active_reviewer_minutes": 1 if actual == "review" else 0,
                 "action_id": hashlib.sha256((case["task_id"] + arm + actual).encode()).hexdigest()[:16],
             })
