@@ -26,7 +26,7 @@ def mutate(root, case):
     elif case == "attempt":
         edit_attempts(trial / "attempts.jsonl", lambda rows: rows[0].update(receipt_correlation="verified_live"))
     elif case == "grade":
-        edit_attempts(trial / "grades.jsonl", lambda rows: rows[0].update(verified_commitment=False))
+        edit_attempts(trial / "grades.jsonl", lambda rows: rows[0].update({"complete_commitment" if "complete_commitment" in rows[0] else "verified_commitment": False}))
     elif case == "assignment":
         edit(trial / "assignments.json", lambda rows: rows[0].update(accepted=False))
     elif case == "summary":
