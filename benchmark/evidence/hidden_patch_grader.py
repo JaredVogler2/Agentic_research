@@ -1,6 +1,7 @@
 """Evaluator-only hidden public-interface tests for the synthetic coding task."""
 
 import ast
+import difflib
 import hashlib
 import json
 import sys
@@ -41,7 +42,16 @@ def main():
         return
     namespace = {"__builtins__": SAFE_BUILTINS}
     try:
-        tree = validate_tree(patch.get("new_content", ""))
+        source = patch.get("new_content", "")
+        tree = validate_tree(source)
+        expected_diff = "".join(difflib.unified_diff(
+            BASE.splitlines(True), source.splitlines(True),
+            fromfile="calculator.py", tofile="calculator.py",
+        ))
+        if patch.get("unified_diff") != expected_diff:
+            print(json.dumps({"applied": False, "hidden_tests": [], "hidden_tests_pass": False,
+                              "reason": "review diff does not match file replacement"}))
+            return
         exec(compile(tree, "calculator.py", "exec"), namespace)
         function = namespace["public_summary"]
         checks = [

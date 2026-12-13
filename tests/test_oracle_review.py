@@ -15,7 +15,7 @@ import pytest
 
 from benchmark.evidence import hidden_patch_grader
 from benchmark.evidence.oracle import LocalCandidate, SQLiteOracle, grade_candidate
-from benchmark.evidence.trial import isolated_environment
+from benchmark.evidence.trial import grade_patch_artifact, isolated_environment, run_coding_participant
 
 TOOL = "get_demo_rework_summary"
 WEEK = {"start_date": "2026-12-01", "end_date": "2026-12-07"}
@@ -196,3 +196,10 @@ def test_pinned_alternative_implementations():
         for implementation in (by_sorted_groups, by_pages):
             result = verdict(data, args, implementation(data["jobs"], args))
             assert result["grade"] == "complete_correct"
+
+
+def test_reviewer_and_hidden_tests_must_see_same_patch():
+    artifact = run_coding_participant({"arm": "active-controller"})
+    artifact["patch"]["unified_diff"] = "+# public_summary source_ids\n"
+    grade = grade_patch_artifact(artifact)
+    assert not (grade["hidden_tests_pass"] and grade["review"] == "accept")
