@@ -31,6 +31,13 @@ def mutate(root, case):
         edit(trial / "assignments.json", lambda rows: rows[0].update(accepted=False))
     elif case == "summary":
         edit(trial / "summary.json", lambda doc: doc.update(assignment_count=0))
+    elif case == "receipt":
+        receipt = next((root / "05-canary").glob("runs/*/direct-mcp-server.jsonl"))
+        edit(receipt, lambda doc: doc.update(receiptId="not-observed"))
+    elif case == "preflight":
+        edit(root / "00-preflight/manifest.json", lambda doc: doc.update(status="FAIL"))
+    elif case == "controller":
+        edit(root / "06-controller/summary.json", lambda doc: doc.update(rescued_active_tasks=["invented"]))
     elif case == "coordinated_live":
         manifest = json.loads((trial / "manifest.json").read_text())
         manifest.pop("manifest_digest")
@@ -39,6 +46,12 @@ def mutate(root, case):
         (trial / "manifest.json").write_text(json.dumps(manifest))
         edit(trial / "summary.json", lambda doc: doc.update(
             live=manifest["live"], manifest_digest=manifest["manifest_digest"]))
+    elif case == "coordinated_oracle":
+        verify = root / "02-verify/verify.json"
+        edit(verify, lambda doc: doc.update(errors=["forged"]))
+        edit(root / "06-controller/summary.json", lambda doc: next(
+            item for item in doc["manifest"]["upstream_artifacts"] if item["path"] == "02-verify/verify.json"
+        ).update(sha256=file_sha256(verify)))
     elif case == "report":
         edit(root / "08-report/summary.json", lambda doc: doc.update(status="fabricated"))
     elif case != "control":
@@ -49,8 +62,8 @@ def check_copies(fixtures, original):
     import tempfile
 
     failed = []
-    for case in ("control", "manifest", "attempt", "grade", "assignment", "summary",
-                 "coordinated_live", "report"):
+    for case in ("control", "manifest", "attempt", "grade", "assignment", "summary", "receipt",
+                 "preflight", "controller", "coordinated_live", "coordinated_oracle", "report"):
         with tempfile.TemporaryDirectory() as base:
             root = Path(base) / "run"
             shutil.copytree(original, root)
@@ -99,3 +112,31 @@ def test_trial_rejects_coordinated_live_or_receipt_edit(tmp_path, monkeypatch):
         if case == "coordinated_live":
             assert "offline trial cannot claim a live invocation" in errors
         assert run_trial(fixtures, copy, live=case == "coordinated_live")["status"] == "FAIL"
+
+
+def test_stage_index_covers_traces_and_sidecars(tmp_path, monkeypatch):
+    from benchmark.evidence import integrity
+
+    monkeypatch.setattr(integrity, "INDEX", tmp_path / "index")
+    for stage, files in integrity.FILES.items():
+        out = tmp_path / stage
+        out.mkdir()
+        paths = [out / name for name in files]
+        if stage == "05-canary":
+            run = out / "runs/offline-0001"
+            paths += [run / name for name in (
+                "case-report.json", "direct-mcp-server.jsonl", "meter-events.jsonl", "sanitized-events.jsonl")]
+        if stage == "03-views":
+            paths += [tmp_path / "traces" / ("stage03-%s.jsonl" % route) for route in ("direct", "proxy")]
+        for path in paths:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"run_directory": "runs/offline-0001"}))
+        assert not integrity.execution_matches(stage, out)
+        integrity.record_execution(stage, out)
+        assert integrity.execution_matches(stage, out)
+        for path in paths:
+            saved = path.read_bytes()
+            path.write_bytes(b"{}")
+            assert not integrity.execution_matches(stage, out)
+            path.write_bytes(saved)
+        assert integrity.execution_matches(stage, out)

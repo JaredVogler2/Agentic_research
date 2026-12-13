@@ -7,7 +7,7 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .integrity import execution_matches
+from .integrity import FILES, execution_matches
 from .oracle import fixture_digest as canonical_fixture_digest, load_fixture
 from .preflight import ACP_REVISION, EXPECTED_BLOBS, git_blob_id
 from .trial import build_manifest as build_trial_manifest, expected_attempt_measurements, independent_grade
@@ -767,6 +767,9 @@ def build_analysis(fixtures, trial_dir, run_root):
 
     run_root = Path(run_root).resolve()
     prior_stage_evidence, prior_stage_errors = load_prior_stage_evidence(run_root, fixtures)
+    for stage in FILES:
+        if stage != "07-trial" and not execution_matches(stage, run_root / stage):
+            prior_stage_errors.append("%s evidence differs from local execution record or record is missing" % stage)
     errors.extend(prior_stage_errors)
     controller = None
     controller_path = run_root / "06-controller/summary.json"
